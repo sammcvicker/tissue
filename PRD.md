@@ -111,11 +111,12 @@ Initialize a new tissue repository in the current directory.
 - Generates default `config.json`
 - Creates empty `labels.json` and `milestones.json`
 
-#### `tissue new`
+#### `tissue create`
 Create a new issue interactively.
 - Prompts for: title, body (opens editor), labels, milestone, assignees
 - Generates new issue ID
 - Saves to `.tissue/issues/{id}.json`
+- Validates that labels and milestones exist before creation
 
 **Flags:**
 - `--title TEXT`: Issue title
@@ -145,6 +146,7 @@ Display detailed view of an issue including all comments.
 
 #### `tissue edit ID`
 Edit an issue.
+- Validates that labels and milestones exist before adding them
 
 **Flags:**
 - `--title TEXT`: Update title
