@@ -16,18 +16,19 @@ Perfect for personal projects, private repos, or teams that want issue tracking 
 
 ## Installation
 
-### Using uv (recommended)
+### Using uv (for dev)
 
 ```bash
-git clone https://github.com/yourusername/tissue.git
+git clone https://github.com/sammcvicker/tissue.git
 cd tissue
 uv sync --dev
 ```
 
-### Using pip
+### Using pipx (for use)
 
 ```bash
-pip install tissue
+uv build
+pipx install dist/tissue-0.1.0-py3-none-any.whl # Or similar
 ```
 
 ## Quick Start
@@ -51,6 +52,7 @@ git commit -m "Initialize tissue issue tracking"
 
 ```bash
 # Quick create
+tissue label create bug # No labels are created by default
 tissue create --title "Fix login bug" --label bug
 
 # Or interactive (opens your $EDITOR for the body)
@@ -186,7 +188,7 @@ Example: `.tissue/issues/1.json`
 Want to contribute or modify tissue? Easy setup:
 
 ```bash
-git clone https://github.com/yourusername/tissue.git
+git clone https://github.com/sammcvicker/tissue.git
 cd tissue
 uv sync --dev        # Install with dev dependencies
 uv run pytest        # Run tests
@@ -208,10 +210,6 @@ uv run pytest        # Run tests
 - **GitHub sync** (optional): Two-way sync with GitHub Issues
 
 See [PRD.md](PRD.md) for detailed product requirements.
-
-## Why "Tissue"?
-
-Local **tis**sue tracking for **issue**s. Also, it's a lightweight wrapper around your problems.
 
 ## License
 
