@@ -1,0 +1,259 @@
+"""Issue management commands."""
+
+import json
+from pathlib import Path
+
+import click
+from rich.console import Console
+
+from tissue.models.issue import Comment, Issue
+from tissue.storage.config import ConfigStorage
+from tissue.storage.issue import IssueStorage
+from tissue.utils.display import console, create_issues_table, display_issue_detail
+from tissue.utils.editor import open_editor
+
+console = Console()
+
+
+@click.group(name="issue")
+def issue_group():
+    """Manage issues."""
+    pass
+
+
+@issue_group.command(name="new")
+@click.option("--title", prompt=True, help="Issue title")
+@click.option("--body", help="Issue body")
+@click.option("--label", multiple=True, help="Add label")
+@click.option("--milestone", help="Set milestone")
+@click.option("--assignee", multiple=True, help="Add assignee")
+def new(title: str, body: str | None, label: tuple[str], milestone: str | None, assignee: tuple[str]):
+    """Create a new issue."""
+    config_storage = ConfigStorage()
+    config = config_storage.load()
+
+    # Get body from editor if not provided
+    if body is None:
+        body = open_editor(initial_content="# Issue description\n\n", extension=".md")
+        if body is None:
+            console.print("[yellow]No description provided[/yellow]")
+            body = ""
+
+    # Create issue
+    issue = Issue(
+        id=config.get_next_issue_id(),
+        title=title,
+        body=body,
+        author=config.author,
+        labels=list(label),
+        milestone=milestone,
+        assignees=list(assignee),
+    )
+
+    # Save issue and update config
+    issue_storage = IssueStorage(config.tissue_dir)
+    issue_storage.save(issue)
+    config_storage.save(config)
+
+    console.print(f"[green]✓[/green] Created issue #{issue.id}: {issue.title}")
+
+
+@issue_group.command(name="list")
+@click.option("--status", type=click.Choice(["open", "closed", "all"]), default="open", help="Filter by status")
+@click.option("--label", multiple=True, help="Filter by label")
+@click.option("--milestone", help="Filter by milestone")
+@click.option("--assignee", help="Filter by assignee")
+@click.option("--sort", type=click.Choice(["id", "created", "updated"]), default="id", help="Sort order")
+@click.option("--reverse", is_flag=True, help="Reverse sort order")
+def list_cmd(status: str, label: tuple[str], milestone: str | None, assignee: str | None, sort: str, reverse: bool):
+    """List issues."""
+    config_storage = ConfigStorage()
+    config = config_storage.load()
+    issue_storage = IssueStorage(config.tissue_dir)
+
+    # Filter issues
+    filter_status = None if status == "all" else status
+    issues = issue_storage.filter_issues(
+        status=filter_status,
+        labels=list(label) if label else None,
+        milestone=milestone,
+        assignee=assignee,
+    )
+
+    # Sort issues
+    issues = issue_storage.sort_issues(issues, sort_by=sort, reverse=reverse)
+
+    if not issues:
+        console.print("[dim]No issues found[/dim]")
+        return
+
+    # Display table
+    table = create_issues_table(issues)
+    console.print(table)
+    console.print(f"\n[dim]Total: {len(issues)} issue(s)[/dim]")
+
+
+@issue_group.command(name="view")
+@click.argument("issue_id", type=int)
+@click.option("--json", "output_json", is_flag=True, help="Output raw JSON")
+def view(issue_id: int, output_json: bool):
+    """View an issue."""
+    config_storage = ConfigStorage()
+    config = config_storage.load()
+    issue_storage = IssueStorage(config.tissue_dir)
+
+    issue = issue_storage.load(issue_id)
+    if not issue:
+        console.print(f"[red]Error:[/red] Issue #{issue_id} not found")
+        raise click.Abort()
+
+    if output_json:
+        print(json.dumps(issue.model_dump(mode="json"), indent=2, default=str))
+    else:
+        display_issue_detail(issue)
+
+
+@issue_group.command(name="edit")
+@click.argument("issue_id", type=int)
+@click.option("--title", help="Update title")
+@click.option("--body", help="Update body")
+@click.option("--add-label", multiple=True, help="Add label")
+@click.option("--remove-label", multiple=True, help="Remove label")
+@click.option("--milestone", help="Set milestone (use empty string to clear)")
+@click.option("--add-assignee", multiple=True, help="Add assignee")
+@click.option("--remove-assignee", multiple=True, help="Remove assignee")
+def edit(
+    issue_id: int,
+    title: str | None,
+    body: str | None,
+    add_label: tuple[str],
+    remove_label: tuple[str],
+    milestone: str | None,
+    add_assignee: tuple[str],
+    remove_assignee: tuple[str],
+):
+    """Edit an issue."""
+    config_storage = ConfigStorage()
+    config = config_storage.load()
+    issue_storage = IssueStorage(config.tissue_dir)
+
+    issue = issue_storage.load(issue_id)
+    if not issue:
+        console.print(f"[red]Error:[/red] Issue #{issue_id} not found")
+        raise click.Abort()
+
+    # Update fields
+    if title:
+        issue.title = title
+
+    if body is not None:
+        issue.body = body
+
+    for label in add_label:
+        issue.add_label(label)
+
+    for label in remove_label:
+        issue.remove_label(label)
+
+    if milestone is not None:
+        issue.milestone = milestone if milestone else None
+
+    for assignee in add_assignee:
+        issue.add_assignee(assignee)
+
+    for assignee in remove_assignee:
+        issue.remove_assignee(assignee)
+
+    # Save
+    issue_storage.save(issue)
+    console.print(f"[green]✓[/green] Updated issue #{issue_id}")
+
+
+@issue_group.command(name="close")
+@click.argument("issue_id", type=int)
+@click.option("--comment", help="Add closing comment")
+def close(issue_id: int, comment: str | None):
+    """Close an issue."""
+    config_storage = ConfigStorage()
+    config = config_storage.load()
+    issue_storage = IssueStorage(config.tissue_dir)
+
+    issue = issue_storage.load(issue_id)
+    if not issue:
+        console.print(f"[red]Error:[/red] Issue #{issue_id} not found")
+        raise click.Abort()
+
+    if issue.status == "closed":
+        console.print(f"[yellow]Warning:[/yellow] Issue #{issue_id} is already closed")
+        return
+
+    # Add comment if provided
+    if comment:
+        new_comment = Comment(
+            id=config.get_next_comment_id(),
+            author=config.author,
+            body=comment,
+        )
+        issue.add_comment(new_comment)
+        config_storage.save(config)
+
+    issue.close()
+    issue_storage.save(issue)
+    console.print(f"[green]✓[/green] Closed issue #{issue_id}")
+
+
+@issue_group.command(name="reopen")
+@click.argument("issue_id", type=int)
+def reopen(issue_id: int):
+    """Reopen a closed issue."""
+    config_storage = ConfigStorage()
+    config = config_storage.load()
+    issue_storage = IssueStorage(config.tissue_dir)
+
+    issue = issue_storage.load(issue_id)
+    if not issue:
+        console.print(f"[red]Error:[/red] Issue #{issue_id} not found")
+        raise click.Abort()
+
+    if issue.status == "open":
+        console.print(f"[yellow]Warning:[/yellow] Issue #{issue_id} is already open")
+        return
+
+    issue.reopen()
+    issue_storage.save(issue)
+    console.print(f"[green]✓[/green] Reopened issue #{issue_id}")
+
+
+@issue_group.command(name="comment")
+@click.argument("issue_id", type=int)
+@click.option("--body", help="Comment text")
+def add_comment(issue_id: int, body: str | None):
+    """Add a comment to an issue."""
+    config_storage = ConfigStorage()
+    config = config_storage.load()
+    issue_storage = IssueStorage(config.tissue_dir)
+
+    issue = issue_storage.load(issue_id)
+    if not issue:
+        console.print(f"[red]Error:[/red] Issue #{issue_id} not found")
+        raise click.Abort()
+
+    # Get comment body from editor if not provided
+    if body is None:
+        body = open_editor(initial_content="# Add comment\n\n", extension=".md")
+        if body is None:
+            console.print("[yellow]No comment provided[/yellow]")
+            return
+
+    # Create and add comment
+    comment = Comment(
+        id=config.get_next_comment_id(),
+        author=config.author,
+        body=body,
+    )
+    issue.add_comment(comment)
+
+    # Save
+    issue_storage.save(issue)
+    config_storage.save(config)
+    console.print(f"[green]✓[/green] Added comment to issue #{issue_id}")
