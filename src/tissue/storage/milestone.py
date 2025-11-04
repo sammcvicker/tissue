@@ -4,17 +4,24 @@ from pathlib import Path
 
 from tissue.models.milestone import Milestone
 from tissue.storage.base import ListStorage
+from tissue.utils.path import find_tissue_dir
 
 
 class MilestoneStorage:
     """Storage manager for milestones."""
 
-    def __init__(self, tissue_dir: Path = Path(".tissue")):
+    def __init__(self, tissue_dir: Path | None = None):
         """Initialize milestone storage.
 
         Args:
-            tissue_dir: Root tissue directory
+            tissue_dir: Root tissue directory (if None, searches upwards from cwd)
         """
+        if tissue_dir is None:
+            tissue_dir = find_tissue_dir()
+            if tissue_dir is None:
+                raise FileNotFoundError(
+                    "No .tissue directory found. Run 'tissue init' to initialize a repository."
+                )
         self.tissue_dir = tissue_dir
         self.milestones_file = tissue_dir / "milestones.json"
         self.storage = ListStorage(self.milestones_file, Milestone)

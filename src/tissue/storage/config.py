@@ -4,17 +4,24 @@ from pathlib import Path
 
 from tissue.models.config import Config
 from tissue.storage.base import JSONStorage
+from tissue.utils.path import find_tissue_dir
 
 
 class ConfigStorage:
     """Storage manager for configuration."""
 
-    def __init__(self, tissue_dir: Path = Path(".tissue")):
+    def __init__(self, tissue_dir: Path | None = None):
         """Initialize config storage.
 
         Args:
-            tissue_dir: Root tissue directory
+            tissue_dir: Root tissue directory (if None, searches upwards from cwd)
         """
+        if tissue_dir is None:
+            tissue_dir = find_tissue_dir()
+            if tissue_dir is None:
+                raise FileNotFoundError(
+                    "No .tissue directory found. Run 'tissue init' to initialize a repository."
+                )
         self.tissue_dir = tissue_dir
         self.config_file = tissue_dir / "config.json"
         self.storage = JSONStorage(self.config_file, Config)

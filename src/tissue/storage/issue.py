@@ -5,17 +5,24 @@ from typing import Callable
 
 from tissue.models.issue import Issue
 from tissue.storage.base import JSONStorage
+from tissue.utils.path import find_tissue_dir
 
 
 class IssueStorage:
     """Storage manager for issues."""
 
-    def __init__(self, tissue_dir: Path = Path(".tissue")):
+    def __init__(self, tissue_dir: Path | None = None):
         """Initialize issue storage.
 
         Args:
-            tissue_dir: Root tissue directory
+            tissue_dir: Root tissue directory (if None, searches upwards from cwd)
         """
+        if tissue_dir is None:
+            tissue_dir = find_tissue_dir()
+            if tissue_dir is None:
+                raise FileNotFoundError(
+                    "No .tissue directory found. Run 'tissue init' to initialize a repository."
+                )
         self.tissue_dir = tissue_dir
         self.issues_dir = tissue_dir / "issues"
 
