@@ -21,16 +21,38 @@ def issue_group():
     pass
 
 
-@issue_group.command(name="new")
+@issue_group.command(name="create")
 @click.option("--title", prompt=True, help="Issue title")
 @click.option("--body", help="Issue body")
 @click.option("--label", multiple=True, help="Add label")
 @click.option("--milestone", help="Set milestone")
 @click.option("--assignee", multiple=True, help="Add assignee")
-def new(title: str, body: str | None, label: tuple[str], milestone: str | None, assignee: tuple[str]):
+def create(title: str, body: str | None, label: tuple[str], milestone: str | None, assignee: tuple[str]):
     """Create a new issue."""
     config_storage = ConfigStorage()
     config = config_storage.load()
+
+    # Validate labels
+    if label:
+        from tissue.storage.label import LabelStorage
+
+        label_storage = LabelStorage()
+        existing_labels = {lbl.name for lbl in label_storage.load_all()}
+        invalid_labels = [lbl for lbl in label if lbl not in existing_labels]
+        if invalid_labels:
+            console.print(f"[red]Error:[/red] Labels not found: {', '.join(invalid_labels)}")
+            console.print("[dim]Create labels first with 'tissue label create'[/dim]")
+            raise click.Abort()
+
+    # Validate milestone
+    if milestone:
+        from tissue.storage.milestone import MilestoneStorage
+
+        milestone_storage = MilestoneStorage()
+        if not milestone_storage.exists(milestone):
+            console.print(f"[red]Error:[/red] Milestone '{milestone}' not found")
+            console.print("[dim]Create milestone first with 'tissue milestone create'[/dim]")
+            raise click.Abort()
 
     # Get body from editor if not provided
     if body is None:
@@ -51,7 +73,7 @@ def new(title: str, body: str | None, label: tuple[str], milestone: str | None, 
     )
 
     # Save issue and update config
-    issue_storage = IssueStorage(config.tissue_dir)
+    issue_storage = IssueStorage()
     issue_storage.save(issue)
     config_storage.save(config)
 
@@ -67,9 +89,7 @@ def new(title: str, body: str | None, label: tuple[str], milestone: str | None, 
 @click.option("--reverse", is_flag=True, help="Reverse sort order")
 def list_cmd(status: str, label: tuple[str], milestone: str | None, assignee: str | None, sort: str, reverse: bool):
     """List issues."""
-    config_storage = ConfigStorage()
-    config = config_storage.load()
-    issue_storage = IssueStorage(config.tissue_dir)
+    issue_storage = IssueStorage()
 
     # Filter issues
     filter_status = None if status == "all" else status
@@ -98,9 +118,7 @@ def list_cmd(status: str, label: tuple[str], milestone: str | None, assignee: st
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON")
 def view(issue_id: int, output_json: bool):
     """View an issue."""
-    config_storage = ConfigStorage()
-    config = config_storage.load()
-    issue_storage = IssueStorage(config.tissue_dir)
+    issue_storage = IssueStorage()
 
     issue = issue_storage.load(issue_id)
     if not issue:
@@ -133,14 +151,34 @@ def edit(
     remove_assignee: tuple[str],
 ):
     """Edit an issue."""
-    config_storage = ConfigStorage()
-    config = config_storage.load()
-    issue_storage = IssueStorage(config.tissue_dir)
+    issue_storage = IssueStorage()
 
     issue = issue_storage.load(issue_id)
     if not issue:
         console.print(f"[red]Error:[/red] Issue #{issue_id} not found")
         raise click.Abort()
+
+    # Validate labels to add
+    if add_label:
+        from tissue.storage.label import LabelStorage
+
+        label_storage = LabelStorage()
+        existing_labels = {lbl.name for lbl in label_storage.load_all()}
+        invalid_labels = [lbl for lbl in add_label if lbl not in existing_labels]
+        if invalid_labels:
+            console.print(f"[red]Error:[/red] Labels not found: {', '.join(invalid_labels)}")
+            console.print("[dim]Create labels first with 'tissue label create'[/dim]")
+            raise click.Abort()
+
+    # Validate milestone
+    if milestone and milestone != "":
+        from tissue.storage.milestone import MilestoneStorage
+
+        milestone_storage = MilestoneStorage()
+        if not milestone_storage.exists(milestone):
+            console.print(f"[red]Error:[/red] Milestone '{milestone}' not found")
+            console.print("[dim]Create milestone first with 'tissue milestone create'[/dim]")
+            raise click.Abort()
 
     # Update fields
     if title:
@@ -176,7 +214,7 @@ def close(issue_id: int, comment: str | None):
     """Close an issue."""
     config_storage = ConfigStorage()
     config = config_storage.load()
-    issue_storage = IssueStorage(config.tissue_dir)
+    issue_storage = IssueStorage()
 
     issue = issue_storage.load(issue_id)
     if not issue:
@@ -206,9 +244,7 @@ def close(issue_id: int, comment: str | None):
 @click.argument("issue_id", type=int)
 def reopen(issue_id: int):
     """Reopen a closed issue."""
-    config_storage = ConfigStorage()
-    config = config_storage.load()
-    issue_storage = IssueStorage(config.tissue_dir)
+    issue_storage = IssueStorage()
 
     issue = issue_storage.load(issue_id)
     if not issue:
@@ -231,7 +267,7 @@ def add_comment(issue_id: int, body: str | None):
     """Add a comment to an issue."""
     config_storage = ConfigStorage()
     config = config_storage.load()
-    issue_storage = IssueStorage(config.tissue_dir)
+    issue_storage = IssueStorage()
 
     issue = issue_storage.load(issue_id)
     if not issue:
