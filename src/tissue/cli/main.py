@@ -39,7 +39,7 @@ def init(author: str, tissue_dir: str):
     (tissue_path / "issues").mkdir(exist_ok=True)
 
     # Initialize config
-    config_storage = ConfigStorage(tissue_path)
+    config_storage = ConfigStorage(tissue_dir=tissue_path)
     from tissue.models.config import Config
 
     config = Config(author=author, tissue_dir=tissue_path)
@@ -59,7 +59,7 @@ cli.add_command(label_group, name="label")
 cli.add_command(milestone_group, name="milestone")
 cli.add_command(config_group, name="config")
 
-# Convenience aliases for common commands
+# Convenience aliases for common issue commands
 @cli.command(name="list")
 @click.option("--status", type=click.Choice(["open", "closed", "all"]), default="open", help="Filter by status")
 @click.option("--label", multiple=True, help="Filter by label")
@@ -75,18 +75,18 @@ def list_issues(status: str, label: tuple[str], milestone: str | None, assignee:
     ctx.invoke(list_cmd, status=status, label=label, milestone=milestone, assignee=assignee, sort=sort, reverse=reverse)
 
 
-@cli.command(name="new")
+@cli.command(name="create")
 @click.option("--title", prompt=True, help="Issue title")
 @click.option("--body", help="Issue body")
 @click.option("--label", multiple=True, help="Add label")
 @click.option("--milestone", help="Set milestone")
 @click.option("--assignee", multiple=True, help="Add assignee")
-def new_issue(title: str, body: str | None, label: tuple[str], milestone: str | None, assignee: tuple[str]):
-    """Create a new issue (alias for 'tissue issue new')."""
-    from tissue.cli.issue import new
+def create_issue(title: str, body: str | None, label: tuple[str], milestone: str | None, assignee: tuple[str]):
+    """Create a new issue (alias for 'tissue issue create')."""
+    from tissue.cli.issue import create
 
     ctx = click.get_current_context()
-    ctx.invoke(new, title=title, body=body, label=label, milestone=milestone, assignee=assignee)
+    ctx.invoke(create, title=title, body=body, label=label, milestone=milestone, assignee=assignee)
 
 
 @cli.command(name="view")
@@ -98,6 +98,74 @@ def view_issue(issue_id: int, output_json: bool):
 
     ctx = click.get_current_context()
     ctx.invoke(view, issue_id=issue_id, output_json=output_json)
+
+
+@cli.command(name="edit")
+@click.argument("issue_id", type=int)
+@click.option("--title", help="Update title")
+@click.option("--body", help="Update body")
+@click.option("--add-label", multiple=True, help="Add label")
+@click.option("--remove-label", multiple=True, help="Remove label")
+@click.option("--milestone", help="Set milestone (use empty string to clear)")
+@click.option("--add-assignee", multiple=True, help="Add assignee")
+@click.option("--remove-assignee", multiple=True, help="Remove assignee")
+def edit_issue(
+    issue_id: int,
+    title: str | None,
+    body: str | None,
+    add_label: tuple[str],
+    remove_label: tuple[str],
+    milestone: str | None,
+    add_assignee: tuple[str],
+    remove_assignee: tuple[str],
+):
+    """Edit an issue (alias for 'tissue issue edit')."""
+    from tissue.cli.issue import edit
+
+    ctx = click.get_current_context()
+    ctx.invoke(
+        edit,
+        issue_id=issue_id,
+        title=title,
+        body=body,
+        add_label=add_label,
+        remove_label=remove_label,
+        milestone=milestone,
+        add_assignee=add_assignee,
+        remove_assignee=remove_assignee,
+    )
+
+
+@cli.command(name="close")
+@click.argument("issue_id", type=int)
+@click.option("--comment", help="Add closing comment")
+def close_issue(issue_id: int, comment: str | None):
+    """Close an issue (alias for 'tissue issue close')."""
+    from tissue.cli.issue import close
+
+    ctx = click.get_current_context()
+    ctx.invoke(close, issue_id=issue_id, comment=comment)
+
+
+@cli.command(name="reopen")
+@click.argument("issue_id", type=int)
+def reopen_issue(issue_id: int):
+    """Reopen a closed issue (alias for 'tissue issue reopen')."""
+    from tissue.cli.issue import reopen
+
+    ctx = click.get_current_context()
+    ctx.invoke(reopen, issue_id=issue_id)
+
+
+@cli.command(name="comment")
+@click.argument("issue_id", type=int)
+@click.option("--body", help="Comment text")
+def comment_issue(issue_id: int, body: str | None):
+    """Add a comment to an issue (alias for 'tissue issue comment')."""
+    from tissue.cli.issue import add_comment
+
+    ctx = click.get_current_context()
+    ctx.invoke(add_comment, issue_id=issue_id, body=body)
 
 
 def main():
