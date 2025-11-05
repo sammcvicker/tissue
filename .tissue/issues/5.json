@@ -1,0 +1,16 @@
+{
+  "id": 5,
+  "title": "Add comprehensive CLI integration tests",
+  "body": "**Current State:**\nOnly have model and storage unit tests. Missing end-to-end CLI tests.\n\n**Needed Tests:**\n1. Full issue lifecycle (create \u2192 edit \u2192 comment \u2192 close \u2192 reopen)\n2. Label management operations\n3. Milestone management operations  \n4. Filtering and sorting operations\n5. Editor integration (mocked)\n6. Error handling and validation\n7. Subdirectory operations\n8. Concurrent operations\n\n**Approach:**\n- Use pytest fixtures to create temp .tissue directories\n- Use Click's CliRunner for CLI testing\n- Mock editor calls ($EDITOR)\n- Test both success and failure paths\n- Add tests for edge cases (empty repo, corrupted files, etc.)\n\n**Goal:**\n- 80%+ code coverage\n- All commands have at least basic integration test\n- CI/CD pipeline runs all tests",
+  "status": "open",
+  "author": "sammcvicker@protonmail.com",
+  "assignees": [],
+  "labels": [
+    "testing"
+  ],
+  "milestone": "v1.0.0",
+  "created_at": "2025-11-04T16:29:14.139651Z",
+  "updated_at": "2025-11-04T16:29:14.139784Z",
+  "closed_at": null,
+  "comments": []
+}

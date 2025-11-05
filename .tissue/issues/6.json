@@ -1,0 +1,17 @@
+{
+  "id": 6,
+  "title": "Reduce cyclomatic complexity in edit functions",
+  "body": "**Finding:**\nCode complexity analysis shows several functions with high complexity:\n- `cli/issue.py:edit()` - Complexity C\n- `cli/label.py:edit_label()` - Complexity B  \n- `cli/milestone.py:edit_milestone()` - Complexity B\n- `storage/issue.py:filter_issues()` - Complexity C\n\n**Impact:**\nHigh complexity makes code harder to:\n- Test thoroughly\n- Maintain and modify\n- Understand for new contributors\n\n**Refactoring Ideas:**\n1. Extract validation logic into separate functions\n2. Use dataclass/dict for option updates instead of many conditionals\n3. Split complex filters into composable filter functions\n4. Consider using strategy pattern for different edit operations\n\n**Files to Refactor:**\n- src/tissue/cli/issue.py:143\n- src/tissue/cli/label.py:78\n- src/tissue/cli/milestone.py:95\n- src/tissue/storage/issue.py:77\n\n**Acceptance Criteria:**\n- All functions have complexity B or better\n- Tests still pass\n- No functionality changes",
+  "status": "open",
+  "author": "sammcvicker@protonmail.com",
+  "assignees": [],
+  "labels": [
+    "refactor",
+    "good-first-issue"
+  ],
+  "milestone": null,
+  "created_at": "2025-11-04T16:29:22.137817Z",
+  "updated_at": "2025-11-04T16:29:22.137960Z",
+  "closed_at": null,
+  "comments": []
+}

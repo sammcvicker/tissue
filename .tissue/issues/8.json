@@ -1,0 +1,16 @@
+{
+  "id": 8,
+  "title": "Add git hooks integration for issue automation",
+  "body": "**Feature:**\nProvide optional git hooks to automate issue management based on commit messages.\n\n**Hook Behaviors:**\n1. **commit-msg**: Validate issue references (`#123` syntax)\n2. **post-commit**: Parse commit messages for issue actions:\n   - `fixes #123` \u2192 close issue 123\n   - `refs #123` \u2192 add commit SHA as comment\n   - `reopens #123` \u2192 reopen issue\n3. **pre-push**: Warn about open issues in current milestone\n\n**Installation:**\n```bash\ntissue hooks install\ntissue hooks uninstall\n```\n\n**Configuration:**\nStore in `.tissue/config.json`:\n```json\n{\n  \"hooks\": {\n    \"auto_close\": true,\n    \"auto_comment\": true,\n    \"validate_refs\": false\n  }\n}\n```\n\n**Implementation:**\n- Generate hook scripts in `.git/hooks/`\n- Hooks call tissue CLI commands\n- Make hooks chainable (preserve existing hooks)\n\n**Benefits:**\n- Automatic issue tracking from commits\n- Enforced issue references\n- Reduced manual issue management",
+  "status": "open",
+  "author": "sammcvicker@protonmail.com",
+  "assignees": [],
+  "labels": [
+    "enhancement"
+  ],
+  "milestone": "v0.4.0",
+  "created_at": "2025-11-04T16:30:02.112629Z",
+  "updated_at": "2025-11-04T16:30:02.112783Z",
+  "closed_at": null,
+  "comments": []
+}

@@ -1,0 +1,17 @@
+{
+  "id": 19,
+  "title": "Add CI/CD workflow for automated testing and releases",
+  "body": "**Goal:**\nSet up GitHub Actions for automated testing, linting, and releases.\n\n**Workflows Needed:**\n\n**1. Test & Lint (on every push/PR):**\n```yaml\n- Run pytest with coverage\n- Run mypy type checking\n- Run ruff linting\n- Run radon complexity check\n- Report coverage to codecov\n```\n\n**2. Release (on tag push):**\n```yaml\n- Run all tests\n- Build package (uv build)\n- Publish to PyPI\n- Create GitHub release with changelog\n- Build and publish docs\n```\n\n**3. Scheduled (weekly):**\n```yaml\n- Dependency updates (dependabot)\n- Security scanning\n- Link checking in docs\n```\n\n**Quality Gates:**\n- Minimum 80% test coverage\n- No mypy errors\n- No critical security issues\n- All tests pass on Python 3.11, 3.12\n\n**Badge Setup:**\nAdd to README:\n- Test status badge\n- Coverage badge\n- PyPI version badge\n- Python versions badge\n\n**Files to Create:**\n- .github/workflows/test.yml\n- .github/workflows/release.yml\n- .github/dependabot.yml\n\n**Documentation:**\n- Contributing guide\n- Release process\n- Development setup",
+  "status": "open",
+  "author": "sammcvicker@protonmail.com",
+  "assignees": [],
+  "labels": [
+    "enhancement",
+    "documentation"
+  ],
+  "milestone": "v1.0.0",
+  "created_at": "2025-11-04T16:31:17.339300Z",
+  "updated_at": "2025-11-04T16:31:17.339462Z",
+  "closed_at": null,
+  "comments": []
+}

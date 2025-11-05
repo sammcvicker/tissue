@@ -1,0 +1,42 @@
+[
+  {
+    "name": "bug",
+    "description": "Something isn't working correctly",
+    "color": "#d73a4a"
+  },
+  {
+    "name": "enhancement",
+    "description": "New feature or request",
+    "color": "#a2eeef"
+  },
+  {
+    "name": "refactor",
+    "description": "Code cleanup and restructuring",
+    "color": "#fbca04"
+  },
+  {
+    "name": "documentation",
+    "description": "Improvements or additions to documentation",
+    "color": "#0075ca"
+  },
+  {
+    "name": "testing",
+    "description": "Testing coverage and test improvements",
+    "color": "#5319e7"
+  },
+  {
+    "name": "performance",
+    "description": "Performance optimization",
+    "color": "#f9d0c4"
+  },
+  {
+    "name": "breaking-change",
+    "description": "Changes that break backward compatibility",
+    "color": "#b60205"
+  },
+  {
+    "name": "good-first-issue",
+    "description": "Good for newcomers",
+    "color": "#7057ff"
+  }
+]

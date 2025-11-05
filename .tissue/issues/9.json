@@ -1,0 +1,17 @@
+{
+  "id": 9,
+  "title": "Improve merge conflict resolution for issue files",
+  "body": "**Problem:**\nWhen two branches modify the same issue, git merge creates conflicts in JSON files which are hard to resolve manually.\n\n**Current Workarounds:**\n1. Avoid concurrent edits to same issues (communication)\n2. Manual JSON merging (error-prone)\n3. Accept one side (data loss)\n\n**Proposed Solutions:**\n\n**Short-term (v0.2.0):**\n- Document best practices for avoiding conflicts\n- Create merge conflict resolution guide\n- Recommend branch-per-issue workflow\n- Add `tissue merge-tool` to help resolve conflicts interactively\n\n**Long-term (v0.3.0):**\n- Custom git merge driver for .tissue/issues/*.json\n- Three-way merge logic that understands issue structure\n- Automatic resolution of non-conflicting changes (e.g., different comments added)\n\n**Merge Driver Example:**\n```.gitattributes\n.tissue/issues/*.json merge=tissue\n```\n\n```.git/config\n[merge \"tissue\"]\n    name = Tissue issue merge driver\n    driver = tissue merge-driver %O %A %B %P\n```\n\n**Documentation Needs:**\n- Merge conflict resolution guide\n- Branch workflow recommendations\n- Example scenarios and solutions",
+  "status": "open",
+  "author": "sammcvicker@protonmail.com",
+  "assignees": [],
+  "labels": [
+    "enhancement",
+    "documentation"
+  ],
+  "milestone": "v0.2.0",
+  "created_at": "2025-11-04T16:30:02.293449Z",
+  "updated_at": "2025-11-04T16:30:02.293600Z",
+  "closed_at": null,
+  "comments": []
+}

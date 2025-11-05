@@ -1,0 +1,30 @@
+[
+  {
+    "name": "v0.2.0",
+    "title": "v0.2.0 - Hash-based IDs & Merge Safety",
+    "description": "Replace auto-increment IDs with content hashes to enable conflict-free branch merging",
+    "due_date": "2025-02-01T00:00:00",
+    "status": "open"
+  },
+  {
+    "name": "v0.3.0",
+    "title": "v0.3.0 - Search & Discovery",
+    "description": "Add full-text search across issues and comments",
+    "due_date": "2025-03-15T00:00:00",
+    "status": "open"
+  },
+  {
+    "name": "v0.4.0",
+    "title": "v0.4.0 - Templates & Bulk Operations",
+    "description": "Issue templates and bulk operations for better workflow",
+    "due_date": "2025-04-30T00:00:00",
+    "status": "open"
+  },
+  {
+    "name": "v1.0.0",
+    "title": "v1.0.0 - Production Ready",
+    "description": "Stable release with comprehensive testing and documentation",
+    "due_date": "2025-06-30T00:00:00",
+    "status": "open"
+  }
+]

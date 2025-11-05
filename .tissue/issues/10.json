@@ -1,0 +1,16 @@
+{
+  "id": 10,
+  "title": "Add export functionality for issues",
+  "body": "**Feature:**\nExport issues to various formats for sharing, reporting, or migration.\n\n**Export Formats:**\n1. **Markdown** - Human-readable reports\n2. **CSV** - Spreadsheet analysis\n3. **JSON** - Programmatic access\n4. **GitHub Issues** - Migration to GitHub\n5. **HTML** - Static documentation\n\n**Commands:**\n```bash\n# Export all open issues to markdown\ntissue export --format markdown --status open > issues.md\n\n# Export to CSV for analysis\ntissue export --format csv --milestone v1.0 > v1-issues.csv\n\n# Export specific issues\ntissue export 1 2 3 --format json > issues.json\n\n# GitHub format (can be imported via API)\ntissue export --format github --status all > github-import.json\n```\n\n**Markdown Template Example:**\n```markdown\n# Issue Report\nGenerated: 2025-01-04\n\n## Open Issues (15)\n\n### #1: Fix login bug\n**Status:** Open | **Labels:** bug, priority-high | **Milestone:** v1.0\n\nUsers cannot log in when...\n\n**Comments (2):**\n- @user1: I can reproduce this\n- @user2: Fixed in PR #123\n```\n\n**Implementation:**\n- Template-based rendering\n- Support custom templates\n- Include/exclude filters\n- Attachments handling (if implemented)",
+  "status": "open",
+  "author": "sammcvicker@protonmail.com",
+  "assignees": [],
+  "labels": [
+    "enhancement"
+  ],
+  "milestone": "v0.4.0",
+  "created_at": "2025-11-04T16:30:02.475500Z",
+  "updated_at": "2025-11-04T16:30:02.475668Z",
+  "closed_at": null,
+  "comments": []
+}
