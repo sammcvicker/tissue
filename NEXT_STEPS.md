@@ -3,11 +3,10 @@
 ## Immediate Priority (Start Here)
 
 ### Quick Wins - Build Momentum
-1. **Issue #6: Reduce cyclomatic complexity** ✨ GOOD-FIRST-ISSUE
-   - Refactor complex edit functions
-   - Good code cleanup task
-   - Already identified in radon analysis
-   - Will make code more maintainable
+1. ✅ **Issue #6: Reduce cyclomatic complexity** - COMPLETED
+   - Refactored complex edit functions
+   - All functions now at complexity B or better
+   - Average complexity improved from C (10.3) to A (2.7)
 
 ## Current State (Last Updated: 2025-11-07)
 
@@ -65,7 +64,7 @@ Focus: testing, documentation, CI/CD, data integrity
 4. ✅ Add #12 (JSON output) - COMPLETED
 
 ### Week 2: Code Quality
-5. Refactor #6 (complexity) - 3-4 hours
+5. ✅ Refactor #6 (complexity) - COMPLETED
 6. Add #7 (type coverage) - 2-3 hours
 7. Start #5 (integration tests) - ongoing
 
@@ -119,16 +118,19 @@ Focus: testing, documentation, CI/CD, data integrity
 
 ## Context for Next Session
 
-**Just completed:** Issue #12 (JSON output for list commands)
-- Added --json flag to tissue list, tissue label list, tissue milestone list
-- Enables scripting and automation with jq and other tools
-- Empty results output [] in JSON mode for script-friendliness
-- Milestone JSON includes open_issues count for each milestone
-- All commands use consistent JSON serialization via model_dump(mode="json")
-- Documented with examples in README.md showing jq usage
-- All 50 tests still passing, CHANGELOG updated
+**Just completed:** Issue #6 (reduce cyclomatic complexity)
+- Refactored all complex edit functions across CLI and storage layers
+- Extracted validation logic into separate helper functions (_validate_labels, _validate_milestone, _validate_color_format, _parse_due_date)
+- Extracted update logic into dedicated functions (_apply_issue_updates, _apply_label_updates, _apply_milestone_updates)
+- Extracted filter logic into composable functions (_filter_by_status, _filter_by_labels, _filter_by_milestone, _filter_by_assignee)
+- Improved issue counting logic with _count_open_issues_by_milestone helper
+- All functions now at complexity B or better (previously had C-level functions)
+- Average complexity improved from C (10.3) to A (2.7)
+- All 50 tests passing with no functionality changes
+- Code is now more maintainable, testable, and easier for new contributors to understand
 
 **Previous completions:**
+- Issue #12 (JSON output) - Added --json flag to all list commands
 - Issue #16 (handle corrupted JSON) - Graceful error handling with helpful messages
 - Issue #17 (atomic file writes) - Write-then-rename pattern with fsync
 - Issue #20 (subdirectory path fix) - All commands work from any subdirectory
@@ -142,17 +144,17 @@ The repository has:
 - 50 comprehensive tests
 - Clear roadmap through v1.0.0
 
-**Best starting point for next session:** Issue #6 (reduce cyclomatic complexity)
-- Code quality improvement - refactor complex edit functions
+**Best starting point for next session:** Issue #7 (type coverage and mypy strict mode)
+- Code quality improvement - add type stubs and improve type coverage
 - Good-first-issue label
-- Already identified via radon analysis
-- Will make code more maintainable
-- Files: `src/tissue/cli/issue.py`, `src/tissue/cli/label.py`, `src/tissue/cli/milestone.py`
+- Will improve IDE support and catch type-related bugs early
+- Files: Run mypy to identify areas needing improvement
+- Alternative: Issue #5 (integration tests) to improve test coverage
 
-**Alternative good choices:**
+**Other good choices:**
 - Issue #5 (integration tests) to improve test coverage
 - Issue #9 (merge conflict docs) for v0.2.0 milestone progress
-- Issue #7 (type coverage) for code quality improvements
+- Issue #14 (configuration preferences) for v0.3.0 milestone progress
 
 ## Remember
 
@@ -163,4 +165,4 @@ The repository has:
 - Commit all .tissue/ changes after updating issues
 
 ---
-*Last updated: 2025-11-07 after completing issue #12*
+*Last updated: 2025-11-07 after completing issue #6*
