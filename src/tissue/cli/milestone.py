@@ -1,5 +1,6 @@
 """Milestone management commands."""
 
+import json
 from datetime import datetime
 
 import click
@@ -21,7 +22,8 @@ def milestone_group():
 
 @milestone_group.command(name="list")
 @click.option("--status", type=click.Choice(["open", "closed", "all"]), default="open", help="Filter by status")
-def list_milestones(status: str):
+@click.option("--json", "output_json", is_flag=True, help="Output raw JSON")
+def list_milestones(status: str, output_json: bool):
     """List all milestones."""
     milestone_storage = MilestoneStorage()
     issue_storage = IssueStorage()
@@ -31,18 +33,31 @@ def list_milestones(status: str):
     milestones = milestone_storage.filter_by_status(filter_status)
 
     if not milestones:
-        console.print("[dim]No milestones found[/dim]")
+        if output_json:
+            print("[]")
+        else:
+            console.print("[dim]No milestones found[/dim]")
         return
 
-    # Count open issues for each milestone
-    all_issues = issue_storage.filter_issues(status="open")
-    issue_counts = {}
-    for milestone in milestones:
-        issue_counts[milestone.name] = sum(1 for issue in all_issues if issue.milestone == milestone.name)
+    if output_json:
+        # Count open issues for each milestone and add to output
+        all_issues = issue_storage.filter_issues(status="open")
+        milestones_data = []
+        for milestone in milestones:
+            milestone_dict = milestone.model_dump(mode="json")
+            milestone_dict["open_issues"] = sum(1 for issue in all_issues if issue.milestone == milestone.name)
+            milestones_data.append(milestone_dict)
+        print(json.dumps(milestones_data, indent=2, default=str))
+    else:
+        # Count open issues for each milestone
+        all_issues = issue_storage.filter_issues(status="open")
+        issue_counts = {}
+        for milestone in milestones:
+            issue_counts[milestone.name] = sum(1 for issue in all_issues if issue.milestone == milestone.name)
 
-    table = create_milestones_table(milestones, issue_counts)
-    console.print(table)
-    console.print(f"\n[dim]Total: {len(milestones)} milestone(s)[/dim]")
+        table = create_milestones_table(milestones, issue_counts)
+        console.print(table)
+        console.print(f"\n[dim]Total: {len(milestones)} milestone(s)[/dim]")
 
 
 @milestone_group.command(name="create")

@@ -87,7 +87,8 @@ def create(title: str, body: str | None, label: tuple[str], milestone: str | Non
 @click.option("--assignee", help="Filter by assignee")
 @click.option("--sort", type=click.Choice(["id", "created", "updated"]), default="id", help="Sort order")
 @click.option("--reverse", is_flag=True, help="Reverse sort order")
-def list_cmd(status: str, label: tuple[str], milestone: str | None, assignee: str | None, sort: str, reverse: bool):
+@click.option("--json", "output_json", is_flag=True, help="Output raw JSON")
+def list_cmd(status: str, label: tuple[str], milestone: str | None, assignee: str | None, sort: str, reverse: bool, output_json: bool):
     """List issues."""
     issue_storage = IssueStorage()
 
@@ -104,13 +105,21 @@ def list_cmd(status: str, label: tuple[str], milestone: str | None, assignee: st
     issues = issue_storage.sort_issues(issues, sort_by=sort, reverse=reverse)
 
     if not issues:
-        console.print("[dim]No issues found[/dim]")
+        if output_json:
+            print("[]")
+        else:
+            console.print("[dim]No issues found[/dim]")
         return
 
-    # Display table
-    table = create_issues_table(issues)
-    console.print(table)
-    console.print(f"\n[dim]Total: {len(issues)} issue(s)[/dim]")
+    if output_json:
+        # Output as JSON array
+        issues_data = [issue.model_dump(mode="json") for issue in issues]
+        print(json.dumps(issues_data, indent=2, default=str))
+    else:
+        # Display table
+        table = create_issues_table(issues)
+        console.print(table)
+        console.print(f"\n[dim]Total: {len(issues)} issue(s)[/dim]")
 
 
 @issue_group.command(name="view")

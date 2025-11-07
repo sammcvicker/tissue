@@ -1,5 +1,6 @@
 """Label management commands."""
 
+import json
 import random
 
 import click
@@ -24,19 +25,28 @@ def label_group():
 
 
 @label_group.command(name="list")
-def list_labels():
+@click.option("--json", "output_json", is_flag=True, help="Output raw JSON")
+def list_labels(output_json: bool):
     """List all labels."""
     label_storage = LabelStorage()
 
     labels = label_storage.load_all()
 
     if not labels:
-        console.print("[dim]No labels found[/dim]")
+        if output_json:
+            print("[]")
+        else:
+            console.print("[dim]No labels found[/dim]")
         return
 
-    table = create_labels_table(labels)
-    console.print(table)
-    console.print(f"\n[dim]Total: {len(labels)} label(s)[/dim]")
+    if output_json:
+        # Output as JSON array
+        labels_data = [label.model_dump(mode="json") for label in labels]
+        print(json.dumps(labels_data, indent=2, default=str))
+    else:
+        table = create_labels_table(labels)
+        console.print(table)
+        console.print(f"\n[dim]Total: {len(labels)} label(s)[/dim]")
 
 
 @label_group.command(name="create")
