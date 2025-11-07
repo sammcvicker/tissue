@@ -15,6 +15,13 @@
    - Fixed type issues in ConfigStorage and CLI modules
    - All 23 source files now pass mypy strict checks with zero errors
 
+3. ✅ **Issue #9: Merge conflict resolution documentation** - COMPLETED
+   - Created comprehensive MERGE_CONFLICTS.md guide
+   - Covers 4 common conflict scenarios with step-by-step resolutions
+   - Added prevention strategies and best practices
+   - Updated README with git branch workflow section
+   - Provides stopgap guidance until hash-based IDs implemented
+
 ## Current State (Last Updated: 2025-11-07)
 
 ### What's Working
@@ -44,9 +51,9 @@
 ## Milestone Status
 
 ### v0.2.0 - Hash-based IDs & Merge Safety (Due: 2025-02-01)
-**Status:** In progress (2 open issues, 1 completed)
+**Status:** In progress (1 open issue, 2 completed)
 - Issue #1: Replace auto-increment IDs (breaking change, large effort)
-- Issue #9: Merge conflict resolution documentation
+- ✅ Issue #9: Merge conflict resolution documentation (COMPLETED)
 - ✅ Issue #20: Subdirectory path fix (COMPLETED)
 
 **Recommendation:** Plan #1 carefully as it's a breaking change requiring migration tooling.
@@ -126,24 +133,23 @@ Focus: testing, documentation, CI/CD, data integrity
 
 ## Context for Next Session
 
-**Just completed:** Issue #7 (type coverage and mypy strict mode)
-- Added py.typed marker file for PEP 561 compliance
-- Configured mypy with comprehensive strict mode settings in pyproject.toml
-- Added return type annotations to all 34 CLI command functions across:
-  - cli/main.py (10 functions)
-  - cli/issue.py (8 functions including edit that was missed initially)
-  - cli/milestone.py (7 functions)
-  - cli/label.py (5 functions)
-  - cli/config.py (4 functions)
-- Fixed type issues:
-  - ConfigStorage.get() now properly casts Any return from getattr
-  - Removed incorrect file parameter from Rich console.print()
-  - Updated tuple type hints to tuple[str, ...] for variable-length tuples
-- All 23 source files now pass mypy strict mode with zero errors
+**Just completed:** Issue #9 (merge conflict resolution documentation)
+- Created comprehensive MERGE_CONFLICTS.md guide (319 lines)
+- Documented 4 common conflict scenarios:
+  - Different comments added to same issue
+  - Different label changes
+  - ID collisions from parallel branch work
+  - Status vs. content changes
+- Provided step-by-step resolution instructions for each scenario
+- Included prevention strategies (branch-per-issue workflow, communication)
+- Added emergency recovery procedures and validation checklist
+- Updated README.md with "Working with Git Branches" section
+- Added best practices and workflow examples
 - All 50 tests continue to pass
-- Better IDE support and type safety guarantees for v1.0.0 readiness
+- Provides clear guidance for teams until hash-based IDs (#1) implemented
 
 **Previous completions:**
+- Issue #7 (type coverage and mypy strict mode) - Full type safety with zero errors
 - Issue #6 (complexity reduction) - Refactored edit functions, improved from C to A complexity
 - Issue #12 (JSON output) - Added --json flag to all list commands
 - Issue #16 (handle corrupted JSON) - Graceful error handling with helpful messages
@@ -161,18 +167,21 @@ The repository has:
 - 50 comprehensive tests
 - Clear roadmap through v1.0.0
 
-**Best starting point for next session:** Issue #5 (comprehensive integration tests)
-- Testing improvement for v1.0.0 milestone
-- Currently have 50 unit tests, need integration tests for CLI commands
-- Will ensure end-to-end functionality works correctly
-- Use pytest fixtures for temp .tissue directories
-- Mock editor calls in tests
-- Alternative: Issue #9 (merge conflict docs) for v0.2.0 milestone
+**Best starting point for next session:** Issue #1 (hash-based IDs) or Issue #5 (integration tests)
+- Issue #1 is the only remaining issue for v0.2.0 milestone but requires careful planning
+  - Breaking change requiring migration tooling
+  - Should create detailed implementation plan first
+  - Consider creating sub-issues for: design, implementation, migration, testing
+- Issue #5 is good for v1.0.0 progress
+  - Currently have 50 unit tests, need integration tests for CLI commands
+  - Will ensure end-to-end functionality works correctly
+  - Use pytest fixtures for temp .tissue directories
+  - Mock editor calls in tests
 
 **Other good choices:**
-- Issue #9 (merge conflict docs) for v0.2.0 milestone progress
 - Issue #14 (configuration preferences) for v0.3.0 milestone progress
 - Issue #18 (bash/zsh completion) - good-first-issue for v0.3.0 milestone
+- Issue #2 (full-text search) - major feature for v0.3.0
 
 ## Remember
 
@@ -183,4 +192,4 @@ The repository has:
 - Commit all .tissue/ changes after updating issues
 
 ---
-*Last updated: 2025-11-07 after completing issue #7*
+*Last updated: 2025-11-07 after completing issue #9*
