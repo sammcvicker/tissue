@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Reduced cyclomatic complexity in edit functions (#6)
+  - Extracted validation logic into separate helper functions
+  - Separated update logic into dedicated functions
+  - Improved code maintainability and testability
+  - All functions now at complexity B or better (previously had C-level complexity)
+  - Average complexity improved from C (10.3) to A (2.7)
+
 ### Added
 - Comprehensive issue tracking system with 20 issues across 4 milestones
 - Label system with 8 predefined labels (bug, enhancement, refactor, etc.)

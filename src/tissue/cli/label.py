@@ -18,6 +18,44 @@ def generate_random_color() -> str:
     return f"#{random.randint(0, 0xFFFFFF):06x}"
 
 
+def _validate_color_format(color: str) -> None:
+    """Validate hex color format.
+
+    Args:
+        color: Color string to validate
+
+    Raises:
+        click.Abort: If color format is invalid
+    """
+    if not color.startswith("#") or len(color) != 7:
+        console.print("[red]Error:[/red] Color must be in hex format (e.g., #ff0000)")
+        raise click.Abort()
+
+
+def _apply_label_updates(
+    label: Label,
+    new_name: str | None,
+    description: str | None,
+    color: str | None,
+) -> None:
+    """Apply updates to a label.
+
+    Args:
+        label: Label to update
+        new_name: New name (if provided)
+        description: New description (if provided)
+        color: New color (if provided, must be validated first)
+    """
+    if new_name:
+        label.name = new_name
+
+    if description is not None:
+        label.description = description
+
+    if color:
+        label.color = color
+
+
 @click.group(name="label")
 def label_group():
     """Manage labels."""
@@ -62,9 +100,7 @@ def create_label(name: str, description: str, color: str | None):
         color = generate_random_color()
 
     # Validate color format
-    if not color.startswith("#") or len(color) != 7:
-        console.print("[red]Error:[/red] Color must be in hex format (e.g., #ff0000)")
-        raise click.Abort()
+    _validate_color_format(color)
 
     try:
         label = Label(name=name, description=description, color=color)
@@ -89,18 +125,12 @@ def edit_label(name: str, new_name: str | None, description: str | None, color: 
         console.print(f"[red]Error:[/red] Label '{name}' not found")
         raise click.Abort()
 
-    # Update fields
-    if new_name:
-        label.name = new_name
-
-    if description is not None:
-        label.description = description
-
+    # Validate color if provided
     if color:
-        if not color.startswith("#") or len(color) != 7:
-            console.print("[red]Error:[/red] Color must be in hex format (e.g., #ff0000)")
-            raise click.Abort()
-        label.color = color
+        _validate_color_format(color)
+
+    # Apply updates
+    _apply_label_updates(label, new_name, description, color)
 
     # Save
     if not label_storage.update(name, label):
