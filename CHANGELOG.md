@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Type safety improvements with mypy strict mode (#7)
+  - Added py.typed marker for PEP 561 compliance
+  - Configured mypy with strict type checking in pyproject.toml
+  - Added return type annotations to all CLI command functions
+  - Fixed type hint for ConfigStorage.get() method to properly handle Any
+  - Fixed Rich console.print() call that incorrectly used file parameter
+  - All 23 source files now pass mypy strict mode checks
+  - Improved IDE autocomplete and error detection
+  - Better code maintainability with explicit type contracts
+
 ### Changed
 - Reduced cyclomatic complexity in edit functions (#6)
   - Extracted validation logic into separate helper functions

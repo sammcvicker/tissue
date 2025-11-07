@@ -57,14 +57,14 @@ def _apply_label_updates(
 
 
 @click.group(name="label")
-def label_group():
+def label_group() -> None:
     """Manage labels."""
     pass
 
 
 @label_group.command(name="list")
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON")
-def list_labels(output_json: bool):
+def list_labels(output_json: bool) -> None:
     """List all labels."""
     label_storage = LabelStorage()
 
@@ -91,7 +91,7 @@ def list_labels(output_json: bool):
 @click.argument("name")
 @click.option("--description", default="", help="Label description")
 @click.option("--color", help="Hex color code (e.g., #ff0000)")
-def create_label(name: str, description: str, color: str | None):
+def create_label(name: str, description: str, color: str | None) -> None:
     """Create a new label."""
     label_storage = LabelStorage()
 
@@ -116,7 +116,7 @@ def create_label(name: str, description: str, color: str | None):
 @click.option("--new-name", help="Rename label")
 @click.option("--description", help="Update description")
 @click.option("--color", help="Update color")
-def edit_label(name: str, new_name: str | None, description: str | None, color: str | None):
+def edit_label(name: str, new_name: str | None, description: str | None, color: str | None) -> None:
     """Edit a label."""
     label_storage = LabelStorage()
 
@@ -143,7 +143,7 @@ def edit_label(name: str, new_name: str | None, description: str | None, color: 
 @label_group.command(name="delete")
 @click.argument("name")
 @click.option("--force", is_flag=True, help="Skip confirmation")
-def delete_label(name: str, force: bool):
+def delete_label(name: str, force: bool) -> None:
     """Delete a label."""
     label_storage = LabelStorage()
 

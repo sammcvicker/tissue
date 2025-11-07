@@ -1,6 +1,7 @@
 """Configuration storage."""
 
 from pathlib import Path
+from typing import Any, cast
 
 from tissue.models.config import Config
 from tissue.storage.base import JSONStorage
@@ -46,7 +47,8 @@ class ConfigStorage:
     def get(self, key: str) -> str | int | Path:
         """Get a configuration value."""
         config = self.load()
-        return getattr(config, key)
+        value: Any = getattr(config, key)
+        return cast(str | int | Path, value)
 
     def set(self, key: str, value: str | int | Path) -> None:
         """Set a configuration value."""

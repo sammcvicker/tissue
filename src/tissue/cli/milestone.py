@@ -80,7 +80,7 @@ def _apply_milestone_updates(
 
 
 @click.group(name="milestone")
-def milestone_group():
+def milestone_group() -> None:
     """Manage milestones."""
     pass
 
@@ -88,7 +88,7 @@ def milestone_group():
 @milestone_group.command(name="list")
 @click.option("--status", type=click.Choice(["open", "closed", "all"]), default="open", help="Filter by status")
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON")
-def list_milestones(status: str, output_json: bool):
+def list_milestones(status: str, output_json: bool) -> None:
     """List all milestones."""
     milestone_storage = MilestoneStorage()
     issue_storage = IssueStorage()
@@ -126,7 +126,7 @@ def list_milestones(status: str, output_json: bool):
 @click.option("--title", help="Milestone title (defaults to name)")
 @click.option("--description", default="", help="Milestone description")
 @click.option("--due-date", help="Due date (ISO format: YYYY-MM-DD)")
-def create_milestone(name: str, title: str | None, description: str, due_date: str | None):
+def create_milestone(name: str, title: str | None, description: str, due_date: str | None) -> None:
     """Create a new milestone."""
     milestone_storage = MilestoneStorage()
 
@@ -159,7 +159,7 @@ def create_milestone(name: str, title: str | None, description: str, due_date: s
 @click.option("--title", help="Update title")
 @click.option("--description", help="Update description")
 @click.option("--due-date", help="Update due date (ISO format: YYYY-MM-DD)")
-def edit_milestone(name: str, new_name: str | None, title: str | None, description: str | None, due_date: str | None):
+def edit_milestone(name: str, new_name: str | None, title: str | None, description: str | None, due_date: str | None) -> None:
     """Edit a milestone."""
     milestone_storage = MilestoneStorage()
 
@@ -181,7 +181,7 @@ def edit_milestone(name: str, new_name: str | None, title: str | None, descripti
 
 @milestone_group.command(name="close")
 @click.argument("name")
-def close_milestone(name: str):
+def close_milestone(name: str) -> None:
     """Close a milestone."""
     milestone_storage = MilestoneStorage()
 
@@ -201,7 +201,7 @@ def close_milestone(name: str):
 
 @milestone_group.command(name="reopen")
 @click.argument("name")
-def reopen_milestone(name: str):
+def reopen_milestone(name: str) -> None:
     """Reopen a milestone."""
     milestone_storage = MilestoneStorage()
 
@@ -222,7 +222,7 @@ def reopen_milestone(name: str):
 @milestone_group.command(name="delete")
 @click.argument("name")
 @click.option("--force", is_flag=True, help="Skip confirmation")
-def delete_milestone(name: str, force: bool):
+def delete_milestone(name: str, force: bool) -> None:
     """Delete a milestone."""
     milestone_storage = MilestoneStorage()
 

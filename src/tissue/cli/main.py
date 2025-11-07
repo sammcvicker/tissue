@@ -17,7 +17,7 @@ console = Console()
 
 @click.group()
 @click.version_option(version="0.1.0", prog_name="tissue")
-def cli():
+def cli() -> None:
     """Tissue - Local issue tracking system."""
     pass
 
@@ -25,7 +25,7 @@ def cli():
 @cli.command()
 @click.option("--author", prompt="Your name/email", help="Default author for issues")
 @click.option("--tissue-dir", default=".tissue", help="Storage directory")
-def init(author: str, tissue_dir: str):
+def init(author: str, tissue_dir: str) -> None:
     """Initialize a new tissue repository."""
     tissue_path = Path(tissue_dir)
 
@@ -68,7 +68,7 @@ cli.add_command(config_group, name="config")
 @click.option("--sort", type=click.Choice(["id", "created", "updated"]), default="id", help="Sort order")
 @click.option("--reverse", is_flag=True, help="Reverse sort order")
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON")
-def list_issues(status: str, label: tuple[str], milestone: str | None, assignee: str | None, sort: str, reverse: bool, output_json: bool):
+def list_issues(status: str, label: tuple[str], milestone: str | None, assignee: str | None, sort: str, reverse: bool, output_json: bool) -> None:
     """List issues (alias for 'tissue issue list')."""
     from tissue.cli.issue import list_cmd
 
@@ -82,7 +82,7 @@ def list_issues(status: str, label: tuple[str], milestone: str | None, assignee:
 @click.option("--label", multiple=True, help="Add label")
 @click.option("--milestone", help="Set milestone")
 @click.option("--assignee", multiple=True, help="Add assignee")
-def create_issue(title: str, body: str | None, label: tuple[str], milestone: str | None, assignee: tuple[str]):
+def create_issue(title: str, body: str | None, label: tuple[str], milestone: str | None, assignee: tuple[str]) -> None:
     """Create a new issue (alias for 'tissue issue create')."""
     from tissue.cli.issue import create
 
@@ -93,7 +93,7 @@ def create_issue(title: str, body: str | None, label: tuple[str], milestone: str
 @cli.command(name="view")
 @click.argument("issue_id", type=int)
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON")
-def view_issue(issue_id: int, output_json: bool):
+def view_issue(issue_id: int, output_json: bool) -> None:
     """View an issue (alias for 'tissue issue view')."""
     from tissue.cli.issue import view
 
@@ -119,7 +119,7 @@ def edit_issue(
     milestone: str | None,
     add_assignee: tuple[str],
     remove_assignee: tuple[str],
-):
+) -> None:
     """Edit an issue (alias for 'tissue issue edit')."""
     from tissue.cli.issue import edit
 
@@ -140,7 +140,7 @@ def edit_issue(
 @cli.command(name="close")
 @click.argument("issue_id", type=int)
 @click.option("--comment", help="Add closing comment")
-def close_issue(issue_id: int, comment: str | None):
+def close_issue(issue_id: int, comment: str | None) -> None:
     """Close an issue (alias for 'tissue issue close')."""
     from tissue.cli.issue import close
 
@@ -150,7 +150,7 @@ def close_issue(issue_id: int, comment: str | None):
 
 @cli.command(name="reopen")
 @click.argument("issue_id", type=int)
-def reopen_issue(issue_id: int):
+def reopen_issue(issue_id: int) -> None:
     """Reopen a closed issue (alias for 'tissue issue reopen')."""
     from tissue.cli.issue import reopen
 
@@ -161,7 +161,7 @@ def reopen_issue(issue_id: int):
 @cli.command(name="comment")
 @click.argument("issue_id", type=int)
 @click.option("--body", help="Comment text")
-def comment_issue(issue_id: int, body: str | None):
+def comment_issue(issue_id: int, body: str | None) -> None:
     """Add a comment to an issue (alias for 'tissue issue comment')."""
     from tissue.cli.issue import add_comment
 
@@ -169,12 +169,12 @@ def comment_issue(issue_id: int, body: str | None):
     ctx.invoke(add_comment, issue_id=issue_id, body=body)
 
 
-def main():
+def main() -> None:
     """Entry point for the CLI."""
     try:
         cli()
     except Exception as e:
-        console.print(f"[red]Error:[/red] {e}", file=sys.stderr)
+        console.print(f"[red]Error:[/red] {e}")
         sys.exit(1)
 
 

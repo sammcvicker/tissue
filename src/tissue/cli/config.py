@@ -9,14 +9,14 @@ console = Console()
 
 
 @click.group(name="config")
-def config_group():
+def config_group() -> None:
     """Manage configuration."""
     pass
 
 
 @config_group.command(name="get")
 @click.argument("key")
-def get_config(key: str):
+def get_config(key: str) -> None:
     """Get a configuration value."""
     config_storage = ConfigStorage()
 
@@ -32,7 +32,7 @@ def get_config(key: str):
 @config_group.command(name="set")
 @click.argument("key")
 @click.argument("value")
-def set_config(key: str, value: str):
+def set_config(key: str, value: str) -> None:
     """Set a configuration value."""
     config_storage = ConfigStorage()
 
@@ -52,7 +52,7 @@ def set_config(key: str, value: str):
 
 
 @config_group.command(name="list")
-def list_config():
+def list_config() -> None:
     """List all configuration."""
     config_storage = ConfigStorage()
     config = config_storage.load()
