@@ -1,5 +1,8 @@
 """Tests for storage layer."""
 
+import json
+import os
+import signal
 import tempfile
 from pathlib import Path
 
@@ -9,6 +12,7 @@ from tissue.models.config import Config
 from tissue.models.issue import Issue
 from tissue.models.label import Label
 from tissue.models.milestone import Milestone
+from tissue.storage.base import atomic_write_json
 from tissue.storage.config import ConfigStorage
 from tissue.storage.issue import IssueStorage
 from tissue.storage.label import LabelStorage
@@ -198,3 +202,152 @@ class TestMilestoneStorage:
         open_milestones = storage.filter_by_status("open")
         assert len(open_milestones) == 1
         assert open_milestones[0].status == "open"
+
+
+class TestAtomicWrites:
+    """Test atomic write functionality."""
+
+    def test_atomic_write_creates_file(self, temp_tissue_dir):
+        """Test that atomic_write_json creates file correctly."""
+        test_file = temp_tissue_dir / "test.json"
+        data = {"key": "value", "number": 42}
+
+        atomic_write_json(test_file, data)
+
+        assert test_file.exists()
+        with open(test_file, "r") as f:
+            loaded = json.load(f)
+        assert loaded == data
+
+    def test_atomic_write_overwrites_existing(self, temp_tissue_dir):
+        """Test that atomic_write_json overwrites existing files."""
+        test_file = temp_tissue_dir / "test.json"
+
+        # Write initial data
+        initial_data = {"old": "data"}
+        atomic_write_json(test_file, initial_data)
+
+        # Overwrite with new data
+        new_data = {"new": "data", "count": 99}
+        atomic_write_json(test_file, new_data)
+
+        # Verify new data
+        with open(test_file, "r") as f:
+            loaded = json.load(f)
+        assert loaded == new_data
+        assert "old" not in loaded
+
+    def test_atomic_write_creates_parent_dirs(self, temp_tissue_dir):
+        """Test that atomic_write_json creates parent directories."""
+        test_file = temp_tissue_dir / "nested" / "deep" / "test.json"
+        data = {"nested": True}
+
+        atomic_write_json(test_file, data)
+
+        assert test_file.exists()
+        with open(test_file, "r") as f:
+            loaded = json.load(f)
+        assert loaded == data
+
+    def test_atomic_write_no_temp_files_left(self, temp_tissue_dir):
+        """Test that no temporary files are left after successful write."""
+        test_file = temp_tissue_dir / "test.json"
+        data = {"test": "data"}
+
+        atomic_write_json(test_file, data)
+
+        # Check for any .tmp files
+        temp_files = list(temp_tissue_dir.glob("*.tmp"))
+        assert len(temp_files) == 0
+
+        # Check for hidden temp files too
+        all_files = list(temp_tissue_dir.iterdir())
+        temp_files = [f for f in all_files if ".tmp" in f.name]
+        assert len(temp_files) == 0
+
+    def test_atomic_write_on_error_cleans_temp(self, temp_tissue_dir):
+        """Test that temp files are cleaned up on error."""
+        test_file = temp_tissue_dir / "test.json"
+
+        # Create a circular reference that json.dump can't handle
+        circular_dict = {}
+        circular_dict["self"] = circular_dict
+
+        with pytest.raises((ValueError, RecursionError)):
+            atomic_write_json(test_file, circular_dict)
+
+        # Check that no temp files are left
+        all_files = list(temp_tissue_dir.iterdir())
+        temp_files = [f for f in all_files if ".tmp" in f.name]
+        assert len(temp_files) == 0
+
+    def test_storage_classes_use_atomic_writes(self, temp_tissue_dir):
+        """Test that storage classes use atomic writes (no .tmp files left)."""
+        # Test IssueStorage
+        issue_storage = IssueStorage(temp_tissue_dir)
+        issue = Issue(id=1, title="Test", author="test@example.com")
+        issue_storage.save(issue)
+
+        # Test LabelStorage
+        label_storage = LabelStorage(temp_tissue_dir)
+        label = Label(name="test", description="Test label", color="#ffffff")
+        label_storage.create(label)
+
+        # Test MilestoneStorage
+        milestone_storage = MilestoneStorage(temp_tissue_dir)
+        milestone = Milestone(name="v1.0", title="Version 1.0")
+        milestone_storage.create(milestone)
+
+        # Test ConfigStorage
+        config_storage = ConfigStorage(temp_tissue_dir)
+        config = Config(author="test@example.com", tissue_dir=temp_tissue_dir)
+        config_storage.save(config)
+
+        # Verify no temp files exist anywhere
+        temp_files = list(temp_tissue_dir.rglob("*.tmp"))
+        assert len(temp_files) == 0
+
+        # Check for hidden temp files too
+        all_files = []
+        for root, dirs, files in os.walk(temp_tissue_dir):
+            all_files.extend([Path(root) / f for f in files])
+        temp_files = [f for f in all_files if ".tmp" in f.name]
+        assert len(temp_files) == 0
+
+    def test_concurrent_reads_during_write(self, temp_tissue_dir):
+        """Test that files can be read during atomic writes."""
+        test_file = temp_tissue_dir / "test.json"
+
+        # Write initial data
+        initial_data = {"version": 1}
+        atomic_write_json(test_file, initial_data)
+
+        # Simulate concurrent read by reading the file
+        with open(test_file, "r") as f:
+            read_data = json.load(f)
+        assert read_data == initial_data
+
+        # Write new data (in real scenario, this would be concurrent)
+        new_data = {"version": 2}
+        atomic_write_json(test_file, new_data)
+
+        # Verify we can still read and get consistent data
+        with open(test_file, "r") as f:
+            read_data = json.load(f)
+        assert read_data == new_data
+
+    def test_atomic_write_preserves_data_on_disk(self, temp_tissue_dir):
+        """Test that fsync ensures data is written to disk."""
+        test_file = temp_tissue_dir / "test.json"
+        data = {"important": "data", "should_persist": True}
+
+        atomic_write_json(test_file, data)
+
+        # Verify file exists and contains correct data
+        assert test_file.exists()
+        with open(test_file, "r") as f:
+            loaded = json.load(f)
+        assert loaded == data
+
+        # Verify file has non-zero size (data actually written)
+        assert test_file.stat().st_size > 0

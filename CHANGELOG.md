@@ -13,9 +13,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Autonomous agent operating manual (CLAUDE.md)
 - Development guidance and next steps tracking (NEXT_STEPS.md)
 - Changelog for tracking version history
+- Atomic file writes with write-then-rename pattern (#17)
+  - Prevents data corruption on interrupted writes (crash, ctrl+c, disk full)
+  - Uses temporary files with fsync to ensure data integrity
+  - Automatic cleanup of temporary files on error
+  - Comprehensive tests for atomic write behavior
 
 ### Changed
-- Nothing yet
+- All storage operations now use atomic writes for data integrity
+- JSONStorage.write_raw() now uses atomic_write_json() helper
+- ListStorage.save() now uses atomic_write_json() helper
 
 ### Fixed
 - Fix subdirectory path resolution for label, milestone, and config commands (#20)
@@ -23,6 +30,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Milestone commands now work from any subdirectory within a repository
   - All storage operations now consistently use `find_tissue_dir()` for path resolution
   - Removed dependency on relative `config.tissue_dir` path that caused failures from subdirectories
+- Data corruption vulnerability in file writes (#17)
+  - File writes now atomic, preventing partial writes and corruption
+  - Safe concurrent reads during write operations
+  - Platform-safe rename handling (POSIX and Windows)
 
 ## [0.1.0] - 2025-11-05
 
@@ -41,7 +52,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Click-based CLI interface
 
 ### Known Issues
-- File writes not atomic, risk of corruption on interrupt (see #17)
 - No graceful handling of corrupted JSON files (see #16)
 - Missing comprehensive integration tests (see #5)
 - High cyclomatic complexity in some edit functions (see #6)
