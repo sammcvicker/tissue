@@ -2,7 +2,7 @@
   "id": 7,
   "title": "Add type stubs and improve type coverage",
   "body": "**Goal:**\nImprove type safety across the codebase with stricter mypy checks.\n\n**Tasks:**\n1. Add py.typed marker for PEP 561 compliance\n2. Run mypy with strict mode\n3. Add type hints to all public functions\n4. Fix any type errors revealed\n5. Add mypy to CI/CD pipeline\n\n**Files Needing Attention:**\n- CLI command functions (many have implicit Any types)\n- Storage layer return types\n- Utility functions\n\n**Benefits:**\n- Catch bugs at development time\n- Better IDE autocomplete\n- Clearer API contracts\n- Easier refactoring\n\n**Configuration:**\nAdd to pyproject.toml:\n```toml\n[tool.mypy]\npython_version = \"3.11\"\nstrict = true\nwarn_return_any = true\nwarn_unused_configs = true\n```",
-  "status": "open",
+  "status": "closed",
   "author": "sammcvicker@protonmail.com",
   "assignees": [],
   "labels": [
@@ -11,8 +11,8 @@
   ],
   "milestone": "v1.0.0",
   "created_at": "2025-11-04T16:29:24.586656Z",
-  "updated_at": "2025-11-07T22:44:19.015424Z",
-  "closed_at": null,
+  "updated_at": "2025-11-07T22:53:01.550321Z",
+  "closed_at": "2025-11-07T22:53:01.550319Z",
   "comments": [
     {
       "id": 9,
@@ -20,6 +20,13 @@
       "body": "Started work in branch: refactor/issue-7-type-coverage",
       "created_at": "2025-11-07T22:44:19.015253Z",
       "updated_at": "2025-11-07T22:44:19.015419Z"
+    },
+    {
+      "id": 10,
+      "author": "sammcvicker@protonmail.com",
+      "body": "Fixed in commit b059bfb. Added py.typed marker, configured mypy strict mode, and added return type annotations to all CLI functions. All 23 source files now pass mypy strict checks with zero errors.",
+      "created_at": "2025-11-07T22:53:01.549877Z",
+      "updated_at": "2025-11-07T22:53:01.550063Z"
     }
   ]
 }
