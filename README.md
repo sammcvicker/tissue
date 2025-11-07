@@ -207,6 +207,41 @@ Example: `.tissue/issues/1.json`
 }
 ```
 
+## Working with Git Branches
+
+### Best Practices
+
+When working with tissue across git branches:
+
+1. **Keep branches focused**: Work on one issue per branch when possible
+2. **Commit issue updates separately**: Use dedicated commits for `.tissue/` changes
+3. **Merge frequently**: Keep branches short-lived to minimize conflicts
+
+```bash
+# Good workflow
+git checkout -b fix/issue-23
+tissue comment 23 --body "Working on this"
+# ... make code changes ...
+git commit -m "Implement fix for issue #23"
+tissue close 23 --comment "Fixed"
+git add .tissue/ && git commit -m "Close issue #23"
+git checkout main && git merge fix/issue-23
+```
+
+### Handling Merge Conflicts
+
+If multiple branches modify the same issue, git may create conflicts in JSON files. See [MERGE_CONFLICTS.md](MERGE_CONFLICTS.md) for a detailed guide on:
+
+- Common conflict scenarios
+- Prevention strategies
+- Step-by-step resolution instructions
+- Recovery procedures
+
+Quick tips:
+- Keep branches focused on single issues to avoid conflicts
+- Use `tissue comment` to signal you're working on an issue
+- Validate JSON after resolving conflicts: `python -m json.tool .tissue/issues/X.json`
+
 ## Development
 
 Want to contribute or modify tissue? Easy setup:

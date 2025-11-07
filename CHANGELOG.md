@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Merge conflict resolution guide and best practices (#9)
+  - Created comprehensive MERGE_CONFLICTS.md documentation
+  - Covers common conflict scenarios (comments, labels, ID collisions)
+  - Provides step-by-step resolution instructions for each scenario
+  - Includes prevention strategies and best practices
+  - Documents emergency recovery procedures
+  - Added git branch workflow section to README
+  - Quick reference for validating and resolving conflicts
 - Type safety improvements with mypy strict mode (#7)
   - Added py.typed marker for PEP 561 compliance
   - Configured mypy with strict type checking in pyproject.toml
