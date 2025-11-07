@@ -8,6 +8,66 @@ from tissue.storage.base import JSONStorage
 from tissue.utils.path import find_tissue_dir
 
 
+def _filter_by_status(issues: list[Issue], status: str | None) -> list[Issue]:
+    """Filter issues by status.
+
+    Args:
+        issues: List of issues to filter
+        status: Status to filter by (None for all)
+
+    Returns:
+        Filtered list of issues
+    """
+    if status:
+        return [i for i in issues if i.status == status]
+    return issues
+
+
+def _filter_by_labels(issues: list[Issue], labels: list[str] | None) -> list[Issue]:
+    """Filter issues by labels (must have all specified labels).
+
+    Args:
+        issues: List of issues to filter
+        labels: Labels to filter by (None for all)
+
+    Returns:
+        Filtered list of issues
+    """
+    if labels:
+        return [i for i in issues if all(label in i.labels for label in labels)]
+    return issues
+
+
+def _filter_by_milestone(issues: list[Issue], milestone: str | None) -> list[Issue]:
+    """Filter issues by milestone.
+
+    Args:
+        issues: List of issues to filter
+        milestone: Milestone to filter by (None for all)
+
+    Returns:
+        Filtered list of issues
+    """
+    if milestone:
+        return [i for i in issues if i.milestone == milestone]
+    return issues
+
+
+def _filter_by_assignee(issues: list[Issue], assignee: str | None) -> list[Issue]:
+    """Filter issues by assignee.
+
+    Args:
+        issues: List of issues to filter
+        assignee: Assignee to filter by (None for all)
+
+    Returns:
+        Filtered list of issues
+    """
+    if assignee:
+        return [i for i in issues if assignee in i.assignees]
+    return issues
+
+
 class IssueStorage:
     """Storage manager for issues."""
 
@@ -93,19 +153,10 @@ class IssueStorage:
             Filtered list of issues
         """
         issues = self.list_all()
-
-        if status:
-            issues = [i for i in issues if i.status == status]
-
-        if labels:
-            issues = [i for i in issues if all(label in i.labels for label in labels)]
-
-        if milestone:
-            issues = [i for i in issues if i.milestone == milestone]
-
-        if assignee:
-            issues = [i for i in issues if assignee in i.assignees]
-
+        issues = _filter_by_status(issues, status)
+        issues = _filter_by_labels(issues, labels)
+        issues = _filter_by_milestone(issues, milestone)
+        issues = _filter_by_assignee(issues, assignee)
         return issues
 
     def sort_issues(self, issues: list[Issue], sort_by: str = "id", reverse: bool = False) -> list[Issue]:

@@ -14,6 +14,71 @@ from tissue.utils.display import create_milestones_table
 console = Console()
 
 
+def _count_open_issues_by_milestone(milestones: list[Milestone], issue_storage: IssueStorage) -> dict[str, int]:
+    """Count open issues for each milestone.
+
+    Args:
+        milestones: List of milestones to count issues for
+        issue_storage: Issue storage instance
+
+    Returns:
+        Dictionary mapping milestone names to open issue counts
+    """
+    all_issues = issue_storage.filter_issues(status="open")
+    issue_counts = {}
+    for milestone in milestones:
+        issue_counts[milestone.name] = sum(1 for issue in all_issues if issue.milestone == milestone.name)
+    return issue_counts
+
+
+def _parse_due_date(due_date_str: str) -> datetime:
+    """Parse due date string into datetime.
+
+    Args:
+        due_date_str: Date string in ISO format (YYYY-MM-DD)
+
+    Returns:
+        Parsed datetime
+
+    Raises:
+        click.Abort: If date format is invalid
+    """
+    try:
+        return datetime.fromisoformat(due_date_str)
+    except ValueError:
+        console.print("[red]Error:[/red] Invalid date format. Use YYYY-MM-DD")
+        raise click.Abort()
+
+
+def _apply_milestone_updates(
+    milestone: Milestone,
+    new_name: str | None,
+    title: str | None,
+    description: str | None,
+    due_date: str | None,
+) -> None:
+    """Apply updates to a milestone.
+
+    Args:
+        milestone: Milestone to update
+        new_name: New name (if provided)
+        title: New title (if provided)
+        description: New description (if provided)
+        due_date: New due date string (if provided)
+    """
+    if new_name:
+        milestone.name = new_name
+
+    if title:
+        milestone.title = title
+
+    if description is not None:
+        milestone.description = description
+
+    if due_date:
+        milestone.due_date = _parse_due_date(due_date)
+
+
 @click.group(name="milestone")
 def milestone_group():
     """Manage milestones."""
@@ -39,22 +104,18 @@ def list_milestones(status: str, output_json: bool):
             console.print("[dim]No milestones found[/dim]")
         return
 
+    # Count open issues for each milestone
+    issue_counts = _count_open_issues_by_milestone(milestones, issue_storage)
+
     if output_json:
-        # Count open issues for each milestone and add to output
-        all_issues = issue_storage.filter_issues(status="open")
+        # Add issue counts to output
         milestones_data = []
         for milestone in milestones:
             milestone_dict = milestone.model_dump(mode="json")
-            milestone_dict["open_issues"] = sum(1 for issue in all_issues if issue.milestone == milestone.name)
+            milestone_dict["open_issues"] = issue_counts[milestone.name]
             milestones_data.append(milestone_dict)
         print(json.dumps(milestones_data, indent=2, default=str))
     else:
-        # Count open issues for each milestone
-        all_issues = issue_storage.filter_issues(status="open")
-        issue_counts = {}
-        for milestone in milestones:
-            issue_counts[milestone.name] = sum(1 for issue in all_issues if issue.milestone == milestone.name)
-
         table = create_milestones_table(milestones, issue_counts)
         console.print(table)
         console.print(f"\n[dim]Total: {len(milestones)} milestone(s)[/dim]")
@@ -76,11 +137,7 @@ def create_milestone(name: str, title: str | None, description: str, due_date: s
     # Parse due date
     parsed_due_date = None
     if due_date:
-        try:
-            parsed_due_date = datetime.fromisoformat(due_date)
-        except ValueError:
-            console.print(f"[red]Error:[/red] Invalid date format. Use YYYY-MM-DD")
-            raise click.Abort()
+        parsed_due_date = _parse_due_date(due_date)
 
     try:
         milestone = Milestone(
@@ -111,22 +168,8 @@ def edit_milestone(name: str, new_name: str | None, title: str | None, descripti
         console.print(f"[red]Error:[/red] Milestone '{name}' not found")
         raise click.Abort()
 
-    # Update fields
-    if new_name:
-        milestone.name = new_name
-
-    if title:
-        milestone.title = title
-
-    if description is not None:
-        milestone.description = description
-
-    if due_date:
-        try:
-            milestone.due_date = datetime.fromisoformat(due_date)
-        except ValueError:
-            console.print(f"[red]Error:[/red] Invalid date format. Use YYYY-MM-DD")
-            raise click.Abort()
+    # Apply updates
+    _apply_milestone_updates(milestone, new_name, title, description, due_date)
 
     # Save
     if not milestone_storage.update(name, milestone):

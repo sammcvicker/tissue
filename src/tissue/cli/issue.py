@@ -15,6 +15,51 @@ from tissue.utils.editor import open_editor
 console = Console()
 
 
+def _validate_labels(labels: tuple[str]) -> None:
+    """Validate that labels exist.
+
+    Args:
+        labels: Tuple of label names to validate
+
+    Raises:
+        click.Abort: If any labels don't exist
+    """
+    if not labels:
+        return
+
+    from tissue.storage.label import LabelStorage
+
+    label_storage = LabelStorage()
+    existing_labels = {lbl.name for lbl in label_storage.load_all()}
+    invalid_labels = [lbl for lbl in labels if lbl not in existing_labels]
+
+    if invalid_labels:
+        console.print(f"[red]Error:[/red] Labels not found: {', '.join(invalid_labels)}")
+        console.print("[dim]Create labels first with 'tissue label create'[/dim]")
+        raise click.Abort()
+
+
+def _validate_milestone(milestone: str | None) -> None:
+    """Validate that a milestone exists.
+
+    Args:
+        milestone: Milestone name to validate (empty string is allowed for clearing)
+
+    Raises:
+        click.Abort: If milestone doesn't exist
+    """
+    if not milestone or milestone == "":
+        return
+
+    from tissue.storage.milestone import MilestoneStorage
+
+    milestone_storage = MilestoneStorage()
+    if not milestone_storage.exists(milestone):
+        console.print(f"[red]Error:[/red] Milestone '{milestone}' not found")
+        console.print("[dim]Create milestone first with 'tissue milestone create'[/dim]")
+        raise click.Abort()
+
+
 @click.group(name="issue")
 def issue_group():
     """Manage issues."""
@@ -32,27 +77,9 @@ def create(title: str, body: str | None, label: tuple[str], milestone: str | Non
     config_storage = ConfigStorage()
     config = config_storage.load()
 
-    # Validate labels
-    if label:
-        from tissue.storage.label import LabelStorage
-
-        label_storage = LabelStorage()
-        existing_labels = {lbl.name for lbl in label_storage.load_all()}
-        invalid_labels = [lbl for lbl in label if lbl not in existing_labels]
-        if invalid_labels:
-            console.print(f"[red]Error:[/red] Labels not found: {', '.join(invalid_labels)}")
-            console.print("[dim]Create labels first with 'tissue label create'[/dim]")
-            raise click.Abort()
-
-    # Validate milestone
-    if milestone:
-        from tissue.storage.milestone import MilestoneStorage
-
-        milestone_storage = MilestoneStorage()
-        if not milestone_storage.exists(milestone):
-            console.print(f"[red]Error:[/red] Milestone '{milestone}' not found")
-            console.print("[dim]Create milestone first with 'tissue milestone create'[/dim]")
-            raise click.Abort()
+    # Validate inputs
+    _validate_labels(label)
+    _validate_milestone(milestone)
 
     # Get body from editor if not provided
     if body is None:
@@ -140,6 +167,50 @@ def view(issue_id: int, output_json: bool):
         display_issue_detail(issue)
 
 
+def _apply_issue_updates(
+    issue: Issue,
+    title: str | None,
+    body: str | None,
+    add_label: tuple[str],
+    remove_label: tuple[str],
+    milestone: str | None,
+    add_assignee: tuple[str],
+    remove_assignee: tuple[str],
+) -> None:
+    """Apply updates to an issue.
+
+    Args:
+        issue: Issue to update
+        title: New title (if provided)
+        body: New body (if provided)
+        add_label: Labels to add
+        remove_label: Labels to remove
+        milestone: New milestone (if provided, empty string clears it)
+        add_assignee: Assignees to add
+        remove_assignee: Assignees to remove
+    """
+    if title:
+        issue.title = title
+
+    if body is not None:
+        issue.body = body
+
+    for label in add_label:
+        issue.add_label(label)
+
+    for label in remove_label:
+        issue.remove_label(label)
+
+    if milestone is not None:
+        issue.milestone = milestone if milestone else None
+
+    for assignee in add_assignee:
+        issue.add_assignee(assignee)
+
+    for assignee in remove_assignee:
+        issue.remove_assignee(assignee)
+
+
 @issue_group.command(name="edit")
 @click.argument("issue_id", type=int)
 @click.option("--title", help="Update title")
@@ -167,49 +238,12 @@ def edit(
         console.print(f"[red]Error:[/red] Issue #{issue_id} not found")
         raise click.Abort()
 
-    # Validate labels to add
-    if add_label:
-        from tissue.storage.label import LabelStorage
+    # Validate inputs
+    _validate_labels(add_label)
+    _validate_milestone(milestone)
 
-        label_storage = LabelStorage()
-        existing_labels = {lbl.name for lbl in label_storage.load_all()}
-        invalid_labels = [lbl for lbl in add_label if lbl not in existing_labels]
-        if invalid_labels:
-            console.print(f"[red]Error:[/red] Labels not found: {', '.join(invalid_labels)}")
-            console.print("[dim]Create labels first with 'tissue label create'[/dim]")
-            raise click.Abort()
-
-    # Validate milestone
-    if milestone and milestone != "":
-        from tissue.storage.milestone import MilestoneStorage
-
-        milestone_storage = MilestoneStorage()
-        if not milestone_storage.exists(milestone):
-            console.print(f"[red]Error:[/red] Milestone '{milestone}' not found")
-            console.print("[dim]Create milestone first with 'tissue milestone create'[/dim]")
-            raise click.Abort()
-
-    # Update fields
-    if title:
-        issue.title = title
-
-    if body is not None:
-        issue.body = body
-
-    for label in add_label:
-        issue.add_label(label)
-
-    for label in remove_label:
-        issue.remove_label(label)
-
-    if milestone is not None:
-        issue.milestone = milestone if milestone else None
-
-    for assignee in add_assignee:
-        issue.add_assignee(assignee)
-
-    for assignee in remove_assignee:
-        issue.remove_assignee(assignee)
+    # Apply updates
+    _apply_issue_updates(issue, title, body, add_label, remove_label, milestone, add_assignee, remove_assignee)
 
     # Save
     issue_storage.save(issue)

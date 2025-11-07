@@ -11,7 +11,15 @@
   ],
   "milestone": null,
   "created_at": "2025-11-04T16:29:22.137817Z",
-  "updated_at": "2025-11-04T16:29:22.137960Z",
+  "updated_at": "2025-11-07T22:38:14.525050Z",
   "closed_at": null,
-  "comments": []
+  "comments": [
+    {
+      "id": 7,
+      "author": "sammcvicker@protonmail.com",
+      "body": "Started work in branch: refactor/issue-6-reduce-complexity",
+      "created_at": "2025-11-07T22:38:14.524886Z",
+      "updated_at": "2025-11-07T22:38:14.525046Z"
+    }
+  ]
 }
