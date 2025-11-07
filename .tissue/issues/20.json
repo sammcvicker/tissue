@@ -2,7 +2,7 @@
   "id": 20,
   "title": "Fix subdirectory path resolution for all storage operations",
   "body": "**Problem:**\nSome commands work from subdirectories while others don't. The path resolution for finding .tissue/ directory is inconsistent across different storage operations.\n\n**Current Behavior:**\n```bash\n# From root directory - works\ntissue label list  # \u2713 Shows labels\n\n# From subdirectory - broken\ncd src/\ntissue label list  # \u2717 \"No labels found\"\n```\n\n**Root Cause:**\nSome storage classes are being instantiated with hardcoded config paths instead of using the path utility to find the tissue directory. This was working for issue operations (which call `find_tissue_dir()`) but not for label/milestone/config operations.\n\n**Expected Behavior:**\nAll tissue commands should work from any subdirectory within a repository, just like git commands do. The tool should search upward from the current directory to find .tissue/\n\n**Files to Fix:**\nNeed to audit all storage class instantiations:\n- src/tissue/cli/label.py\n- src/tissue/cli/milestone.py  \n- src/tissue/cli/config.py\n- Any other CLI commands that directly instantiate storage\n\n**Implementation:**\nEnsure all storage operations use:\n```python\nfrom tissue.utils.path import find_tissue_dir\n\ntissue_dir = find_tissue_dir()\nstorage = LabelStorage(tissue_dir)\n```\n\nInstead of:\n```python\nstorage = LabelStorage('.tissue')  # \u2717 Assumes current dir\n```\n\n**Testing:**\nAdd integration tests that:\n1. Create tissue repo in a directory\n2. cd into subdirectory\n3. Run each command type (issue, label, milestone, config)\n4. Verify all work correctly\n\n**Priority:**\nHigh - This breaks a core feature advertised in the README (\"Run commands from any subdirectory\")",
-  "status": "open",
+  "status": "closed",
   "author": "sammcvicker@protonmail.com",
   "assignees": [],
   "labels": [
@@ -10,7 +10,15 @@
   ],
   "milestone": "v0.2.0",
   "created_at": "2025-11-05T22:50:01.204882Z",
-  "updated_at": "2025-11-05T22:50:01.205035Z",
-  "closed_at": null,
-  "comments": []
+  "updated_at": "2025-11-07T22:20:30.073053Z",
+  "closed_at": "2025-11-07T22:20:30.073051Z",
+  "comments": [
+    {
+      "id": 1,
+      "author": "sammcvicker@protonmail.com",
+      "body": "Fixed in commit 6774328. All label, milestone, and config storage operations now consistently use find_tissue_dir() instead of relying on the relative config.tissue_dir path. Commands work correctly from any subdirectory within a repository.",
+      "created_at": "2025-11-07T22:20:30.072456Z",
+      "updated_at": "2025-11-07T22:20:30.072621Z"
+    }
+  ]
 }
