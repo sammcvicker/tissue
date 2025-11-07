@@ -118,6 +118,30 @@ tissue milestone list
 tissue milestone close v1.0
 ```
 
+### JSON Output for Scripting
+
+All list commands support `--json` output for scripting and automation:
+
+```bash
+# Get issues as JSON
+tissue list --json
+
+# Filter with jq
+tissue list --json | jq '.[] | select(.labels[] == "bug")'
+
+# Count open issues by milestone
+tissue list --json | jq 'group_by(.milestone) | map({milestone: .[0].milestone, count: length})'
+
+# Get label and milestone data
+tissue label list --json
+tissue milestone list --json
+
+# Single issue details
+tissue view 1 --json
+```
+
+This enables integration with scripts, CI/CD pipelines, and external tools.
+
 ## Workflow Example
 
 ```bash

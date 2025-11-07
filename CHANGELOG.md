@@ -13,6 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Autonomous agent operating manual (CLAUDE.md)
 - Development guidance and next steps tracking (NEXT_STEPS.md)
 - Changelog for tracking version history
+- JSON output flag for all list commands (#12)
+  - `tissue list --json` outputs issues as JSON array
+  - `tissue label list --json` outputs labels as JSON array
+  - `tissue milestone list --json` outputs milestones with open issue counts
+  - Enables scripting, CI/CD integration, and external tool integration
+  - Empty results output `[]` instead of human-readable message
+  - Documented in README with jq usage examples
 - Atomic file writes with write-then-rename pattern (#17)
   - Prevents data corruption on interrupted writes (crash, ctrl+c, disk full)
   - Uses temporary files with fsync to ensure data integrity

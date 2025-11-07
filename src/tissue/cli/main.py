@@ -67,12 +67,13 @@ cli.add_command(config_group, name="config")
 @click.option("--assignee", help="Filter by assignee")
 @click.option("--sort", type=click.Choice(["id", "created", "updated"]), default="id", help="Sort order")
 @click.option("--reverse", is_flag=True, help="Reverse sort order")
-def list_issues(status: str, label: tuple[str], milestone: str | None, assignee: str | None, sort: str, reverse: bool):
+@click.option("--json", "output_json", is_flag=True, help="Output raw JSON")
+def list_issues(status: str, label: tuple[str], milestone: str | None, assignee: str | None, sort: str, reverse: bool, output_json: bool):
     """List issues (alias for 'tissue issue list')."""
     from tissue.cli.issue import list_cmd
 
     ctx = click.get_current_context()
-    ctx.invoke(list_cmd, status=status, label=label, milestone=milestone, assignee=assignee, sort=sort, reverse=reverse)
+    ctx.invoke(list_cmd, status=status, label=label, milestone=milestone, assignee=assignee, sort=sort, reverse=reverse, output_json=output_json)
 
 
 @cli.command(name="create")
