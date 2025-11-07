@@ -15,7 +15,7 @@ from tissue.utils.editor import open_editor
 console = Console()
 
 
-def _validate_labels(labels: tuple[str]) -> None:
+def _validate_labels(labels: tuple[str, ...]) -> None:
     """Validate that labels exist.
 
     Args:
@@ -61,7 +61,7 @@ def _validate_milestone(milestone: str | None) -> None:
 
 
 @click.group(name="issue")
-def issue_group():
+def issue_group() -> None:
     """Manage issues."""
     pass
 
@@ -72,7 +72,7 @@ def issue_group():
 @click.option("--label", multiple=True, help="Add label")
 @click.option("--milestone", help="Set milestone")
 @click.option("--assignee", multiple=True, help="Add assignee")
-def create(title: str, body: str | None, label: tuple[str], milestone: str | None, assignee: tuple[str]):
+def create(title: str, body: str | None, label: tuple[str], milestone: str | None, assignee: tuple[str]) -> None:
     """Create a new issue."""
     config_storage = ConfigStorage()
     config = config_storage.load()
@@ -115,7 +115,7 @@ def create(title: str, body: str | None, label: tuple[str], milestone: str | Non
 @click.option("--sort", type=click.Choice(["id", "created", "updated"]), default="id", help="Sort order")
 @click.option("--reverse", is_flag=True, help="Reverse sort order")
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON")
-def list_cmd(status: str, label: tuple[str], milestone: str | None, assignee: str | None, sort: str, reverse: bool, output_json: bool):
+def list_cmd(status: str, label: tuple[str], milestone: str | None, assignee: str | None, sort: str, reverse: bool, output_json: bool) -> None:
     """List issues."""
     issue_storage = IssueStorage()
 
@@ -152,7 +152,7 @@ def list_cmd(status: str, label: tuple[str], milestone: str | None, assignee: st
 @issue_group.command(name="view")
 @click.argument("issue_id", type=int)
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON")
-def view(issue_id: int, output_json: bool):
+def view(issue_id: int, output_json: bool) -> None:
     """View an issue."""
     issue_storage = IssueStorage()
 
@@ -229,7 +229,7 @@ def edit(
     milestone: str | None,
     add_assignee: tuple[str],
     remove_assignee: tuple[str],
-):
+) -> None:
     """Edit an issue."""
     issue_storage = IssueStorage()
 
@@ -253,7 +253,7 @@ def edit(
 @issue_group.command(name="close")
 @click.argument("issue_id", type=int)
 @click.option("--comment", help="Add closing comment")
-def close(issue_id: int, comment: str | None):
+def close(issue_id: int, comment: str | None) -> None:
     """Close an issue."""
     config_storage = ConfigStorage()
     config = config_storage.load()
@@ -285,7 +285,7 @@ def close(issue_id: int, comment: str | None):
 
 @issue_group.command(name="reopen")
 @click.argument("issue_id", type=int)
-def reopen(issue_id: int):
+def reopen(issue_id: int) -> None:
     """Reopen a closed issue."""
     issue_storage = IssueStorage()
 
@@ -306,7 +306,7 @@ def reopen(issue_id: int):
 @issue_group.command(name="comment")
 @click.argument("issue_id", type=int)
 @click.option("--body", help="Comment text")
-def add_comment(issue_id: int, body: str | None):
+def add_comment(issue_id: int, body: str | None) -> None:
     """Add a comment to an issue."""
     config_storage = ConfigStorage()
     config = config_storage.load()
