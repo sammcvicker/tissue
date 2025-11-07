@@ -6,7 +6,6 @@ import click
 from rich.console import Console
 
 from tissue.models.label import Label
-from tissue.storage.config import ConfigStorage
 from tissue.storage.label import LabelStorage
 from tissue.utils.display import create_labels_table
 
@@ -27,9 +26,7 @@ def label_group():
 @label_group.command(name="list")
 def list_labels():
     """List all labels."""
-    config_storage = ConfigStorage()
-    config = config_storage.load()
-    label_storage = LabelStorage(config.tissue_dir)
+    label_storage = LabelStorage()
 
     labels = label_storage.load_all()
 
@@ -48,9 +45,7 @@ def list_labels():
 @click.option("--color", help="Hex color code (e.g., #ff0000)")
 def create_label(name: str, description: str, color: str | None):
     """Create a new label."""
-    config_storage = ConfigStorage()
-    config = config_storage.load()
-    label_storage = LabelStorage(config.tissue_dir)
+    label_storage = LabelStorage()
 
     # Generate random color if not provided
     if not color:
@@ -77,9 +72,7 @@ def create_label(name: str, description: str, color: str | None):
 @click.option("--color", help="Update color")
 def edit_label(name: str, new_name: str | None, description: str | None, color: str | None):
     """Edit a label."""
-    config_storage = ConfigStorage()
-    config = config_storage.load()
-    label_storage = LabelStorage(config.tissue_dir)
+    label_storage = LabelStorage()
 
     label = label_storage.get(name)
     if not label:
@@ -112,9 +105,7 @@ def edit_label(name: str, new_name: str | None, description: str | None, color: 
 @click.option("--force", is_flag=True, help="Skip confirmation")
 def delete_label(name: str, force: bool):
     """Delete a label."""
-    config_storage = ConfigStorage()
-    config = config_storage.load()
-    label_storage = LabelStorage(config.tissue_dir)
+    label_storage = LabelStorage()
 
     if not label_storage.exists(name):
         console.print(f"[red]Error:[/red] Label '{name}' not found")
