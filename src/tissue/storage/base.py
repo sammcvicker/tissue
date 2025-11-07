@@ -1,12 +1,67 @@
 """Base storage interface."""
 
 import json
+import os
+import tempfile
 from pathlib import Path
 from typing import Any, Generic, TypeVar
 
 from pydantic import BaseModel
 
 T = TypeVar("T", bound=BaseModel)
+
+
+def atomic_write_json(file_path: Path, data: Any) -> None:
+    """Write data to JSON file atomically using write-then-rename pattern.
+
+    This prevents corruption if write is interrupted (crash, ctrl+c, disk full).
+    Uses a temporary file with fsync to ensure data is written to disk before
+    atomic rename.
+
+    Args:
+        file_path: Target file path
+        data: Data to write (will be JSON serialized)
+
+    Raises:
+        OSError: If write or rename fails
+    """
+    # Ensure parent directory exists
+    file_path.parent.mkdir(parents=True, exist_ok=True)
+
+    # Create temp file in same directory for atomic rename
+    # (rename across filesystems may not be atomic)
+    fd, temp_path = tempfile.mkstemp(
+        dir=file_path.parent,
+        prefix=f".{file_path.name}.",
+        suffix=".tmp"
+    )
+
+    try:
+        # Write to temp file
+        with os.fdopen(fd, 'w') as f:
+            json.dump(data, f, indent=2, default=str)
+            f.flush()
+            # Ensure data is written to disk
+            os.fsync(f.fileno())
+
+        # Atomic rename (POSIX guarantees atomicity)
+        # On Windows, this may fail if target exists, so we handle that
+        temp_path_obj = Path(temp_path)
+        try:
+            temp_path_obj.replace(file_path)
+        except OSError:
+            # On some systems, replace may fail - try removing first
+            if file_path.exists():
+                file_path.unlink()
+            temp_path_obj.replace(file_path)
+
+    except Exception:
+        # Clean up temp file on error
+        try:
+            Path(temp_path).unlink()
+        except OSError:
+            pass
+        raise
 
 
 class JSONStorage(Generic[T]):
@@ -38,10 +93,8 @@ class JSONStorage(Generic[T]):
             return json.load(f)
 
     def write_raw(self, data: Any) -> None:
-        """Write raw data to JSON file."""
-        self.ensure_parent()
-        with open(self.file_path, "w") as f:
-            json.dump(data, f, indent=2, default=str)
+        """Write raw data to JSON file atomically."""
+        atomic_write_json(self.file_path, data)
 
     def load(self) -> T | None:
         """Load and validate data from file."""
@@ -85,8 +138,6 @@ class ListStorage(Generic[T]):
         return [self.model_class.model_validate(item) for item in data]
 
     def save(self, objects: list[T]) -> None:
-        """Save list of objects to file."""
-        self.ensure_parent()
-        with open(self.file_path, "w") as f:
-            data = [obj.model_dump(mode="json") for obj in objects]
-            json.dump(data, f, indent=2, default=str)
+        """Save list of objects to file atomically."""
+        data = [obj.model_dump(mode="json") for obj in objects]
+        atomic_write_json(self.file_path, data)
