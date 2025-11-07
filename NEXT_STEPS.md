@@ -3,37 +3,31 @@
 ## Immediate Priority (Start Here)
 
 ### Critical Bugs - Fix First
-1. **Issue #20: Fix subdirectory path resolution** ⚠️ HIGH PRIORITY
-   - Label/milestone/config commands fail from subdirectories
-   - Breaks advertised "works like git" functionality
-   - Should be quick win - just need to add `find_tissue_dir()` calls
-   - Files: `src/tissue/cli/label.py`, `src/tissue/cli/milestone.py`, `src/tissue/cli/config.py`
-
-2. **Issue #17: Add atomic file writes** ⚠️ DATA INTEGRITY
+1. **Issue #17: Add atomic file writes** ⚠️ DATA INTEGRITY
    - Prevents file corruption on interrupted writes
    - Critical for reliability
    - Use write-to-temp-then-rename pattern
    - Files: `src/tissue/storage/*.py`
 
 ### Quick Wins - Build Momentum
-3. **Issue #6: Reduce cyclomatic complexity** ✨ GOOD-FIRST-ISSUE
+2. **Issue #6: Reduce cyclomatic complexity** ✨ GOOD-FIRST-ISSUE
    - Refactor complex edit functions
    - Good code cleanup task
    - Already identified in radon analysis
    - Will make code more maintainable
 
-4. **Issue #12: Add --json output flag** ✨ GOOD-FIRST-ISSUE
+3. **Issue #12: Add --json output flag** ✨ GOOD-FIRST-ISSUE
    - Enable scripting and automation
    - Already implemented for `tissue view`
    - Extend to list commands
    - Straightforward feature addition
 
-## Current State (Last Updated: 2025-11-05)
+## Current State (Last Updated: 2025-11-07)
 
 ### What's Working
 - ✅ Basic issue CRUD operations
 - ✅ Label and milestone management
-- ✅ Issue commands work from subdirectories
+- ✅ All commands work from subdirectories (fixed #20)
 - ✅ Rich terminal output with colors
 - ✅ Editor integration for long-form input
 - ✅ Filtering and sorting
@@ -41,7 +35,6 @@
 - ✅ Comprehensive labels and milestones defined
 
 ### What's Broken
-- ❌ Label/milestone/config commands from subdirectories (#20)
 - ❌ File writes not atomic (#17)
 - ❌ Error handling for corrupted JSON (#16)
 
@@ -55,12 +48,12 @@
 ## Milestone Status
 
 ### v0.2.0 - Hash-based IDs & Merge Safety (Due: 2025-02-01)
-**Status:** Not started (2 open issues)
+**Status:** In progress (2 open issues, 1 completed)
 - Issue #1: Replace auto-increment IDs (breaking change, large effort)
 - Issue #9: Merge conflict resolution documentation
-- Issue #20: Subdirectory path fix (blocking)
+- ✅ Issue #20: Subdirectory path fix (COMPLETED)
 
-**Recommendation:** Complete #20 first, then plan #1 carefully as it's a breaking change.
+**Recommendation:** Plan #1 carefully as it's a breaking change requiring migration tooling.
 
 ### v0.3.0 - Search & Discovery (Due: 2025-03-15)
 **Status:** Not started (5 open issues)
@@ -77,7 +70,7 @@ Focus: testing, documentation, CI/CD, data integrity
 ## Suggested Task Order
 
 ### Week 1: Foundation & Quick Fixes
-1. Fix #20 (subdirectory paths) - 1-2 hours
+1. ✅ Fix #20 (subdirectory paths) - COMPLETED
 2. Fix #17 (atomic writes) - 2-3 hours
 3. Add #16 (error handling) - 2-3 hours
 4. Add #12 (JSON output) - 1-2 hours
@@ -137,19 +130,25 @@ Focus: testing, documentation, CI/CD, data integrity
 
 ## Context for Next Session
 
-This is the first autonomous session after initial setup. The repository has:
+**Just completed:** Issue #20 (subdirectory path fix)
+- Fixed label, milestone, and config commands to work from any subdirectory
+- Removed dependency on relative config.tissue_dir path
+- All storage classes now consistently use find_tissue_dir()
+- All tests passing, CHANGELOG updated
+
+The repository has:
 - Full issue tracking initialized (20 issues, 4 milestones, 8 labels)
-- Working implementation of core features
+- Working implementation of core features (now including subdirectory support)
 - Identified bugs and technical debt
 - Clear roadmap through v1.0.0
 
-**Best starting point:** Issue #20 (subdirectory path fix)
-- It's a critical bug affecting user experience
-- It's clearly scoped and solvable
-- Quick win to build momentum
-- Unblocks other work
+**Best starting point for next session:** Issue #17 (atomic file writes)
+- Critical for data integrity and reliability
+- Prevents corruption on interrupted writes
+- Use write-to-temp-then-rename pattern
+- Affects all storage classes in `src/tissue/storage/`
 
-**After #20, move to:** Issue #17 (atomic writes) for data integrity, then pick up good-first-issues for momentum.
+**Alternative good choices:** Issue #6 (reduce complexity) or #12 (JSON output) for quick momentum.
 
 ## Remember
 
@@ -160,4 +159,4 @@ This is the first autonomous session after initial setup. The repository has:
 - Commit all .tissue/ changes after updating issues
 
 ---
-*Last updated: 2025-11-05 by initial setup session*
+*Last updated: 2025-11-07 after completing issue #20*
