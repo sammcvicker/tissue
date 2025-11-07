@@ -1,0 +1,79 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+- Comprehensive issue tracking system with 20 issues across 4 milestones
+- Label system with 8 predefined labels (bug, enhancement, refactor, etc.)
+- Autonomous agent operating manual (CLAUDE.md)
+- Development guidance and next steps tracking (NEXT_STEPS.md)
+- Changelog for tracking version history
+
+### Changed
+- Nothing yet
+
+### Fixed
+- Nothing yet
+
+## [0.1.0] - 2025-11-05
+
+### Added
+- Initial release of tissue issue tracker
+- Issue management (create, list, view, edit, close, reopen, comment)
+- Label management (create, list, edit, delete)
+- Milestone management (create, list, edit, close, reopen, delete)
+- Configuration management (init, get, set)
+- Rich terminal output with colored tables
+- Editor integration for long-form input
+- Filtering and sorting for issue lists
+- Subdirectory support (works from any directory in repo, like git)
+- JSON output for `tissue view` command
+- Pydantic models for data validation
+- Click-based CLI interface
+
+### Known Issues
+- Label/milestone/config commands fail from subdirectories (see #20)
+- File writes not atomic, risk of corruption on interrupt (see #17)
+- No graceful handling of corrupted JSON files (see #16)
+- Missing comprehensive integration tests (see #5)
+- High cyclomatic complexity in some edit functions (see #6)
+
+## Project Status
+
+**Current Focus:** v0.2.0 - Hash-based IDs & Merge Safety
+
+**Next Milestone:** v0.2.0 (Target: 2025-02-01)
+- Replace auto-incrementing IDs with content hashes
+- Improve merge conflict resolution
+- Fix critical path resolution bug
+- Add atomic file writes
+
+**Future Milestones:**
+- v0.3.0 (2025-03-15): Search & Discovery
+- v0.4.0 (2025-04-30): Templates & Bulk Operations
+- v1.0.0 (2025-06-30): Production Ready
+
+---
+
+## Version History Notes
+
+### Version Numbering
+- **Major (X.0.0)**: Breaking changes to data format or API
+- **Minor (0.X.0)**: New features, non-breaking changes
+- **Patch (0.0.X)**: Bug fixes, documentation updates
+
+### Release Process
+1. Update version in `pyproject.toml`
+2. Update CHANGELOG.md with version and date
+3. Commit: `git commit -m "Release vX.Y.Z"`
+4. Tag: `git tag -a vX.Y.Z -m "Release vX.Y.Z"`
+5. Build: `uv build`
+6. (Optional) Publish: `pipx install dist/tissue-X.Y.Z-py3-none-any.whl`
+
+[unreleased]: https://github.com/sammcvicker/tissue/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/sammcvicker/tissue/releases/tag/v0.1.0
