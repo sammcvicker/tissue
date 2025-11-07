@@ -6,7 +6,6 @@ import click
 from rich.console import Console
 
 from tissue.models.milestone import Milestone
-from tissue.storage.config import ConfigStorage
 from tissue.storage.issue import IssueStorage
 from tissue.storage.milestone import MilestoneStorage
 from tissue.utils.display import create_milestones_table
@@ -24,10 +23,8 @@ def milestone_group():
 @click.option("--status", type=click.Choice(["open", "closed", "all"]), default="open", help="Filter by status")
 def list_milestones(status: str):
     """List all milestones."""
-    config_storage = ConfigStorage()
-    config = config_storage.load()
-    milestone_storage = MilestoneStorage(config.tissue_dir)
-    issue_storage = IssueStorage(config.tissue_dir)
+    milestone_storage = MilestoneStorage()
+    issue_storage = IssueStorage()
 
     # Filter milestones
     filter_status = None if status == "all" else status
@@ -55,9 +52,7 @@ def list_milestones(status: str):
 @click.option("--due-date", help="Due date (ISO format: YYYY-MM-DD)")
 def create_milestone(name: str, title: str | None, description: str, due_date: str | None):
     """Create a new milestone."""
-    config_storage = ConfigStorage()
-    config = config_storage.load()
-    milestone_storage = MilestoneStorage(config.tissue_dir)
+    milestone_storage = MilestoneStorage()
 
     # Use name as title if not provided
     if not title:
@@ -94,9 +89,7 @@ def create_milestone(name: str, title: str | None, description: str, due_date: s
 @click.option("--due-date", help="Update due date (ISO format: YYYY-MM-DD)")
 def edit_milestone(name: str, new_name: str | None, title: str | None, description: str | None, due_date: str | None):
     """Edit a milestone."""
-    config_storage = ConfigStorage()
-    config = config_storage.load()
-    milestone_storage = MilestoneStorage(config.tissue_dir)
+    milestone_storage = MilestoneStorage()
 
     milestone = milestone_storage.get(name)
     if not milestone:
@@ -132,9 +125,7 @@ def edit_milestone(name: str, new_name: str | None, title: str | None, descripti
 @click.argument("name")
 def close_milestone(name: str):
     """Close a milestone."""
-    config_storage = ConfigStorage()
-    config = config_storage.load()
-    milestone_storage = MilestoneStorage(config.tissue_dir)
+    milestone_storage = MilestoneStorage()
 
     milestone = milestone_storage.get(name)
     if not milestone:
@@ -154,9 +145,7 @@ def close_milestone(name: str):
 @click.argument("name")
 def reopen_milestone(name: str):
     """Reopen a milestone."""
-    config_storage = ConfigStorage()
-    config = config_storage.load()
-    milestone_storage = MilestoneStorage(config.tissue_dir)
+    milestone_storage = MilestoneStorage()
 
     milestone = milestone_storage.get(name)
     if not milestone:
@@ -177,9 +166,7 @@ def reopen_milestone(name: str):
 @click.option("--force", is_flag=True, help="Skip confirmation")
 def delete_milestone(name: str, force: bool):
     """Delete a milestone."""
-    config_storage = ConfigStorage()
-    config = config_storage.load()
-    milestone_storage = MilestoneStorage(config.tissue_dir)
+    milestone_storage = MilestoneStorage()
 
     if not milestone_storage.exists(name):
         console.print(f"[red]Error:[/red] Milestone '{name}' not found")

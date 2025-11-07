@@ -18,7 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Nothing yet
 
 ### Fixed
-- Nothing yet
+- Fix subdirectory path resolution for label, milestone, and config commands (#20)
+  - Label commands now work from any subdirectory within a repository
+  - Milestone commands now work from any subdirectory within a repository
+  - All storage operations now consistently use `find_tissue_dir()` for path resolution
+  - Removed dependency on relative `config.tissue_dir` path that caused failures from subdirectories
 
 ## [0.1.0] - 2025-11-05
 
@@ -37,7 +41,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Click-based CLI interface
 
 ### Known Issues
-- Label/milestone/config commands fail from subdirectories (see #20)
 - File writes not atomic, risk of corruption on interrupt (see #17)
 - No graceful handling of corrupted JSON files (see #16)
 - Missing comprehensive integration tests (see #5)
