@@ -2,25 +2,23 @@
 
 ## Immediate Priority (Start Here)
 
-### Critical Bugs - Fix First
-1. **Issue #17: Add atomic file writes** ⚠️ DATA INTEGRITY
-   - Prevents file corruption on interrupted writes
-   - Critical for reliability
-   - Use write-to-temp-then-rename pattern
-   - Files: `src/tissue/storage/*.py`
-
 ### Quick Wins - Build Momentum
-2. **Issue #6: Reduce cyclomatic complexity** ✨ GOOD-FIRST-ISSUE
+1. **Issue #6: Reduce cyclomatic complexity** ✨ GOOD-FIRST-ISSUE
    - Refactor complex edit functions
    - Good code cleanup task
    - Already identified in radon analysis
    - Will make code more maintainable
 
-3. **Issue #12: Add --json output flag** ✨ GOOD-FIRST-ISSUE
+2. **Issue #12: Add --json output flag** ✨ GOOD-FIRST-ISSUE
    - Enable scripting and automation
    - Already implemented for `tissue view`
    - Extend to list commands
    - Straightforward feature addition
+
+3. **Issue #16: Handle corrupted JSON files** 🐛 BUG
+   - Add graceful error handling for corrupted files
+   - Works well with atomic writes now in place
+   - Good follow-up to #17
 
 ## Current State (Last Updated: 2025-11-07)
 
@@ -33,9 +31,9 @@
 - ✅ Filtering and sorting
 - ✅ 20 issues created for roadmap
 - ✅ Comprehensive labels and milestones defined
+- ✅ Atomic file writes for data integrity (fixed #17)
 
 ### What's Broken
-- ❌ File writes not atomic (#17)
 - ❌ Error handling for corrupted JSON (#16)
 
 ### What's Missing
@@ -71,7 +69,7 @@ Focus: testing, documentation, CI/CD, data integrity
 
 ### Week 1: Foundation & Quick Fixes
 1. ✅ Fix #20 (subdirectory paths) - COMPLETED
-2. Fix #17 (atomic writes) - 2-3 hours
+2. ✅ Fix #17 (atomic writes) - COMPLETED
 3. Add #16 (error handling) - 2-3 hours
 4. Add #12 (JSON output) - 1-2 hours
 
@@ -130,25 +128,34 @@ Focus: testing, documentation, CI/CD, data integrity
 
 ## Context for Next Session
 
-**Just completed:** Issue #20 (subdirectory path fix)
+**Just completed:** Issue #17 (atomic file writes)
+- Implemented write-then-rename pattern with fsync for data integrity
+- Added atomic_write_json() helper function in storage/base.py
+- All storage operations now use atomic writes
+- Added 8 comprehensive tests for atomic write behavior
+- All 40 tests passing, CHANGELOG updated
+- No more data corruption risk from interrupted writes
+
+**Previous completion:** Issue #20 (subdirectory path fix)
 - Fixed label, milestone, and config commands to work from any subdirectory
-- Removed dependency on relative config.tissue_dir path
 - All storage classes now consistently use find_tissue_dir()
-- All tests passing, CHANGELOG updated
 
 The repository has:
 - Full issue tracking initialized (20 issues, 4 milestones, 8 labels)
-- Working implementation of core features (now including subdirectory support)
-- Identified bugs and technical debt
+- Working implementation of core features with data integrity guarantees
+- Robust atomic file writes preventing corruption
 - Clear roadmap through v1.0.0
 
-**Best starting point for next session:** Issue #17 (atomic file writes)
-- Critical for data integrity and reliability
-- Prevents corruption on interrupted writes
-- Use write-to-temp-then-rename pattern
-- Affects all storage classes in `src/tissue/storage/`
+**Best starting point for next session:** Issue #16 (handle corrupted JSON)
+- Natural follow-up to atomic writes
+- Add graceful error handling for corrupted files
+- Good pairing with the data integrity work just completed
+- Files: `src/tissue/storage/base.py`, need to add try/catch in read operations
 
-**Alternative good choices:** Issue #6 (reduce complexity) or #12 (JSON output) for quick momentum.
+**Alternative good choices:**
+- Issue #6 (reduce complexity) for code quality improvements
+- Issue #12 (JSON output) for quick feature win
+- Issue #5 (integration tests) to improve test coverage
 
 ## Remember
 
@@ -159,4 +166,4 @@ The repository has:
 - Commit all .tissue/ changes after updating issues
 
 ---
-*Last updated: 2025-11-07 after completing issue #20*
+*Last updated: 2025-11-07 after completing issue #17*
