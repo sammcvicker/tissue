@@ -11,7 +11,15 @@
   ],
   "milestone": "v0.2.0",
   "created_at": "2025-11-04T16:30:02.293449Z",
-  "updated_at": "2025-11-04T16:30:02.293600Z",
+  "updated_at": "2025-11-07T22:55:29.977530Z",
   "closed_at": null,
-  "comments": []
+  "comments": [
+    {
+      "id": 11,
+      "author": "sammcvicker@protonmail.com",
+      "body": "Started work in branch: docs/issue-9-merge-conflict-guide",
+      "created_at": "2025-11-07T22:55:29.977364Z",
+      "updated_at": "2025-11-07T22:55:29.977526Z"
+    }
+  ]
 }
