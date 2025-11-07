@@ -9,12 +9,6 @@
    - Already identified in radon analysis
    - Will make code more maintainable
 
-2. **Issue #12: Add --json output flag** ✨ GOOD-FIRST-ISSUE
-   - Enable scripting and automation
-   - Already implemented for `tissue view`
-   - Extend to list commands
-   - Straightforward feature addition
-
 ## Current State (Last Updated: 2025-11-07)
 
 ### What's Working
@@ -28,6 +22,7 @@
 - ✅ Comprehensive labels and milestones defined
 - ✅ Atomic file writes for data integrity (fixed #17)
 - ✅ Graceful error handling for corrupted JSON (fixed #16)
+- ✅ JSON output for all list commands (fixed #12)
 
 ### What's Broken
 - No critical bugs currently open!
@@ -67,7 +62,7 @@ Focus: testing, documentation, CI/CD, data integrity
 1. ✅ Fix #20 (subdirectory paths) - COMPLETED
 2. ✅ Fix #17 (atomic writes) - COMPLETED
 3. ✅ Fix #16 (error handling) - COMPLETED
-4. Add #12 (JSON output) - 1-2 hours
+4. ✅ Add #12 (JSON output) - COMPLETED
 
 ### Week 2: Code Quality
 5. Refactor #6 (complexity) - 3-4 hours
@@ -124,15 +119,17 @@ Focus: testing, documentation, CI/CD, data integrity
 
 ## Context for Next Session
 
-**Just completed:** Issue #16 (handle corrupted JSON)
-- Added custom exception classes: StorageError, CorruptedFileError, ValidationFailedError
-- Enhanced read_raw() and load() methods with comprehensive error handling
-- Error messages include file path, error location, and recovery suggestions
-- Added 10 comprehensive tests covering all error scenarios
-- All 50 tests passing (up from 40 tests), CHANGELOG updated
-- Users now get helpful error messages instead of cryptic Python tracebacks
+**Just completed:** Issue #12 (JSON output for list commands)
+- Added --json flag to tissue list, tissue label list, tissue milestone list
+- Enables scripting and automation with jq and other tools
+- Empty results output [] in JSON mode for script-friendliness
+- Milestone JSON includes open_issues count for each milestone
+- All commands use consistent JSON serialization via model_dump(mode="json")
+- Documented with examples in README.md showing jq usage
+- All 50 tests still passing, CHANGELOG updated
 
 **Previous completions:**
+- Issue #16 (handle corrupted JSON) - Graceful error handling with helpful messages
 - Issue #17 (atomic file writes) - Write-then-rename pattern with fsync
 - Issue #20 (subdirectory path fix) - All commands work from any subdirectory
 
@@ -141,20 +138,21 @@ The repository has:
 - Working implementation of core features with data integrity guarantees
 - Robust atomic file writes preventing corruption
 - Graceful error handling with helpful recovery suggestions
-- 50 comprehensive tests (up from 40)
+- JSON output for automation and scripting
+- 50 comprehensive tests
 - Clear roadmap through v1.0.0
 
-**Best starting point for next session:** Issue #12 (JSON output flag)
-- Quick win - extend existing JSON output from `tissue view` to list commands
-- Enables scripting and automation use cases
-- Straightforward feature addition
+**Best starting point for next session:** Issue #6 (reduce cyclomatic complexity)
+- Code quality improvement - refactor complex edit functions
 - Good-first-issue label
-- Files: `src/tissue/cli/list.py`, add --json flag
+- Already identified via radon analysis
+- Will make code more maintainable
+- Files: `src/tissue/cli/issue.py`, `src/tissue/cli/label.py`, `src/tissue/cli/milestone.py`
 
 **Alternative good choices:**
-- Issue #6 (reduce complexity) for code quality improvements
 - Issue #5 (integration tests) to improve test coverage
 - Issue #9 (merge conflict docs) for v0.2.0 milestone progress
+- Issue #7 (type coverage) for code quality improvements
 
 ## Remember
 
@@ -165,4 +163,4 @@ The repository has:
 - Commit all .tissue/ changes after updating issues
 
 ---
-*Last updated: 2025-11-07 after completing issue #16*
+*Last updated: 2025-11-07 after completing issue #12*
