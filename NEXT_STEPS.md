@@ -15,11 +15,6 @@
    - Extend to list commands
    - Straightforward feature addition
 
-3. **Issue #16: Handle corrupted JSON files** 🐛 BUG
-   - Add graceful error handling for corrupted files
-   - Works well with atomic writes now in place
-   - Good follow-up to #17
-
 ## Current State (Last Updated: 2025-11-07)
 
 ### What's Working
@@ -32,9 +27,10 @@
 - ✅ 20 issues created for roadmap
 - ✅ Comprehensive labels and milestones defined
 - ✅ Atomic file writes for data integrity (fixed #17)
+- ✅ Graceful error handling for corrupted JSON (fixed #16)
 
 ### What's Broken
-- ❌ Error handling for corrupted JSON (#16)
+- No critical bugs currently open!
 
 ### What's Missing
 - ⬜ Comprehensive integration tests (#5)
@@ -70,7 +66,7 @@ Focus: testing, documentation, CI/CD, data integrity
 ### Week 1: Foundation & Quick Fixes
 1. ✅ Fix #20 (subdirectory paths) - COMPLETED
 2. ✅ Fix #17 (atomic writes) - COMPLETED
-3. Add #16 (error handling) - 2-3 hours
+3. ✅ Fix #16 (error handling) - COMPLETED
 4. Add #12 (JSON output) - 1-2 hours
 
 ### Week 2: Code Quality
@@ -128,34 +124,37 @@ Focus: testing, documentation, CI/CD, data integrity
 
 ## Context for Next Session
 
-**Just completed:** Issue #17 (atomic file writes)
-- Implemented write-then-rename pattern with fsync for data integrity
-- Added atomic_write_json() helper function in storage/base.py
-- All storage operations now use atomic writes
-- Added 8 comprehensive tests for atomic write behavior
-- All 40 tests passing, CHANGELOG updated
-- No more data corruption risk from interrupted writes
+**Just completed:** Issue #16 (handle corrupted JSON)
+- Added custom exception classes: StorageError, CorruptedFileError, ValidationFailedError
+- Enhanced read_raw() and load() methods with comprehensive error handling
+- Error messages include file path, error location, and recovery suggestions
+- Added 10 comprehensive tests covering all error scenarios
+- All 50 tests passing (up from 40 tests), CHANGELOG updated
+- Users now get helpful error messages instead of cryptic Python tracebacks
 
-**Previous completion:** Issue #20 (subdirectory path fix)
-- Fixed label, milestone, and config commands to work from any subdirectory
-- All storage classes now consistently use find_tissue_dir()
+**Previous completions:**
+- Issue #17 (atomic file writes) - Write-then-rename pattern with fsync
+- Issue #20 (subdirectory path fix) - All commands work from any subdirectory
 
 The repository has:
 - Full issue tracking initialized (20 issues, 4 milestones, 8 labels)
 - Working implementation of core features with data integrity guarantees
 - Robust atomic file writes preventing corruption
+- Graceful error handling with helpful recovery suggestions
+- 50 comprehensive tests (up from 40)
 - Clear roadmap through v1.0.0
 
-**Best starting point for next session:** Issue #16 (handle corrupted JSON)
-- Natural follow-up to atomic writes
-- Add graceful error handling for corrupted files
-- Good pairing with the data integrity work just completed
-- Files: `src/tissue/storage/base.py`, need to add try/catch in read operations
+**Best starting point for next session:** Issue #12 (JSON output flag)
+- Quick win - extend existing JSON output from `tissue view` to list commands
+- Enables scripting and automation use cases
+- Straightforward feature addition
+- Good-first-issue label
+- Files: `src/tissue/cli/list.py`, add --json flag
 
 **Alternative good choices:**
 - Issue #6 (reduce complexity) for code quality improvements
-- Issue #12 (JSON output) for quick feature win
 - Issue #5 (integration tests) to improve test coverage
+- Issue #9 (merge conflict docs) for v0.2.0 milestone progress
 
 ## Remember
 
@@ -166,4 +165,4 @@ The repository has:
 - Commit all .tissue/ changes after updating issues
 
 ---
-*Last updated: 2025-11-07 after completing issue #17*
+*Last updated: 2025-11-07 after completing issue #16*
