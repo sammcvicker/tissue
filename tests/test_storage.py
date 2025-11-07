@@ -12,7 +12,11 @@ from tissue.models.config import Config
 from tissue.models.issue import Issue
 from tissue.models.label import Label
 from tissue.models.milestone import Milestone
-from tissue.storage.base import atomic_write_json
+from tissue.storage.base import (
+    CorruptedFileError,
+    ValidationFailedError,
+    atomic_write_json,
+)
 from tissue.storage.config import ConfigStorage
 from tissue.storage.issue import IssueStorage
 from tissue.storage.label import LabelStorage
@@ -351,3 +355,203 @@ class TestAtomicWrites:
 
         # Verify file has non-zero size (data actually written)
         assert test_file.stat().st_size > 0
+
+
+class TestErrorHandling:
+    """Test error handling for corrupted or invalid files."""
+
+    def test_invalid_json_syntax(self, temp_tissue_dir):
+        """Test handling of invalid JSON syntax."""
+        issue_storage = IssueStorage(temp_tissue_dir)
+        issue_file = temp_tissue_dir / "issues" / "1.json"
+        issue_file.parent.mkdir(parents=True, exist_ok=True)
+
+        # Write invalid JSON (missing closing brace)
+        with open(issue_file, "w") as f:
+            f.write('{"id": 1, "title": "Test')
+
+        # Should raise CorruptedFileError with helpful message
+        with pytest.raises(CorruptedFileError) as exc_info:
+            issue_storage.load(1)
+
+        # Check error message contains helpful info
+        error = exc_info.value
+        assert "Invalid JSON syntax" in str(error)
+        assert "1.json" in str(error)
+        assert "git checkout" in str(error)
+        assert len(error.suggestions) > 0
+
+    def test_truncated_json_file(self, temp_tissue_dir):
+        """Test handling of truncated JSON file."""
+        issue_storage = IssueStorage(temp_tissue_dir)
+        issue_file = temp_tissue_dir / "issues" / "2.json"
+        issue_file.parent.mkdir(parents=True, exist_ok=True)
+
+        # Write truncated JSON (incomplete)
+        with open(issue_file, "w") as f:
+            f.write('{"id": 2, "title": "Test Issue", "author": "test@example.com", "status":')
+
+        with pytest.raises(CorruptedFileError) as exc_info:
+            issue_storage.load(2)
+
+        error = exc_info.value
+        assert "Invalid JSON syntax" in str(error)
+        assert "Restore from git" in str(error)
+
+    def test_missing_required_field(self, temp_tissue_dir):
+        """Test handling of JSON with missing required fields."""
+        issue_storage = IssueStorage(temp_tissue_dir)
+        issue_file = temp_tissue_dir / "issues" / "3.json"
+        issue_file.parent.mkdir(parents=True, exist_ok=True)
+
+        # Write JSON missing required field (title)
+        with open(issue_file, "w") as f:
+            json.dump({
+                "id": 3,
+                "author": "test@example.com",
+                "status": "open",
+                # Missing "title" field
+            }, f)
+
+        with pytest.raises(ValidationFailedError) as exc_info:
+            issue_storage.load(3)
+
+        error = exc_info.value
+        assert "title" in str(error).lower()
+        assert "3.json" in str(error)
+        assert len(error.suggestions) > 0
+
+    def test_wrong_data_type(self, temp_tissue_dir):
+        """Test handling of wrong data types."""
+        issue_storage = IssueStorage(temp_tissue_dir)
+        issue_file = temp_tissue_dir / "issues" / "4.json"
+        issue_file.parent.mkdir(parents=True, exist_ok=True)
+
+        # Write JSON with wrong data type (id should be int, not string)
+        with open(issue_file, "w") as f:
+            json.dump({
+                "id": "not-a-number",  # Wrong type
+                "title": "Test Issue",
+                "author": "test@example.com",
+                "status": "open",
+            }, f)
+
+        with pytest.raises(ValidationFailedError) as exc_info:
+            issue_storage.load(4)
+
+        error = exc_info.value
+        assert "4.json" in str(error)
+        assert "git checkout" in str(error)
+
+    def test_permission_denied(self, temp_tissue_dir):
+        """Test handling of permission errors."""
+        issue_storage = IssueStorage(temp_tissue_dir)
+        issue = Issue(id=5, title="Test Issue", author="test@example.com")
+        issue_storage.save(issue)
+
+        issue_file = temp_tissue_dir / "issues" / "5.json"
+
+        # Make file unreadable (only on Unix-like systems)
+        if os.name != 'nt':  # Skip on Windows
+            os.chmod(issue_file, 0o000)
+
+            try:
+                with pytest.raises(CorruptedFileError) as exc_info:
+                    issue_storage.load(5)
+
+                error = exc_info.value
+                assert "Permission denied" in str(error) or "Error reading file" in str(error)
+                assert "5.json" in str(error)
+            finally:
+                # Restore permissions for cleanup
+                os.chmod(issue_file, 0o644)
+
+    def test_list_storage_invalid_json(self, temp_tissue_dir):
+        """Test ListStorage handling of invalid JSON."""
+        label_storage = LabelStorage(temp_tissue_dir)
+        labels_file = temp_tissue_dir / "labels.json"
+        labels_file.parent.mkdir(parents=True, exist_ok=True)
+
+        # Write invalid JSON
+        with open(labels_file, "w") as f:
+            f.write('[{"name": "bug", "description": "Bug reports"')  # Incomplete
+
+        with pytest.raises(CorruptedFileError) as exc_info:
+            label_storage.load_all()
+
+        error = exc_info.value
+        assert "Invalid JSON syntax" in str(error)
+        assert "labels.json" in str(error)
+
+    def test_list_storage_validation_error(self, temp_tissue_dir):
+        """Test ListStorage handling of validation errors."""
+        label_storage = LabelStorage(temp_tissue_dir)
+        labels_file = temp_tissue_dir / "labels.json"
+        labels_file.parent.mkdir(parents=True, exist_ok=True)
+
+        # Write JSON with invalid data (missing required field)
+        with open(labels_file, "w") as f:
+            json.dump([
+                {
+                    "name": "bug",
+                    # Missing "description" and "color" fields
+                }
+            ], f)
+
+        with pytest.raises(ValidationFailedError) as exc_info:
+            label_storage.load_all()
+
+        error = exc_info.value
+        assert "labels.json" in str(error)
+        assert len(error.suggestions) > 0
+
+    def test_issue_list_all_skips_corrupted_files(self, temp_tissue_dir):
+        """Test that list_all gracefully handles corrupted files."""
+        issue_storage = IssueStorage(temp_tissue_dir)
+
+        # Create one valid issue
+        valid_issue = Issue(id=1, title="Valid Issue", author="test@example.com")
+        issue_storage.save(valid_issue)
+
+        # Create a corrupted issue file
+        corrupted_file = temp_tissue_dir / "issues" / "2.json"
+        with open(corrupted_file, "w") as f:
+            f.write('{"invalid json')
+
+        # list_all should skip corrupted file and return valid issues
+        issues = issue_storage.list_all()
+        assert len(issues) == 1
+        assert issues[0].id == 1
+
+    def test_error_includes_file_path(self, temp_tissue_dir):
+        """Test that errors include the problematic file path."""
+        issue_storage = IssueStorage(temp_tissue_dir)
+        issue_file = temp_tissue_dir / "issues" / "99.json"
+        issue_file.parent.mkdir(parents=True, exist_ok=True)
+
+        with open(issue_file, "w") as f:
+            f.write('invalid json')
+
+        with pytest.raises(CorruptedFileError) as exc_info:
+            issue_storage.load(99)
+
+        error = exc_info.value
+        assert error.file_path == issue_file
+        assert str(issue_file) in str(error)
+
+    def test_error_includes_suggestions(self, temp_tissue_dir):
+        """Test that errors include recovery suggestions."""
+        issue_storage = IssueStorage(temp_tissue_dir)
+        issue_file = temp_tissue_dir / "issues" / "100.json"
+        issue_file.parent.mkdir(parents=True, exist_ok=True)
+
+        with open(issue_file, "w") as f:
+            f.write('{"incomplete": "json"')
+
+        with pytest.raises(CorruptedFileError) as exc_info:
+            issue_storage.load(100)
+
+        error = exc_info.value
+        assert len(error.suggestions) >= 3
+        assert any("git checkout" in s for s in error.suggestions)
+        assert any("rm" in s or "Delete" in s for s in error.suggestions)

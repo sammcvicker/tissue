@@ -18,11 +18,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Uses temporary files with fsync to ensure data integrity
   - Automatic cleanup of temporary files on error
   - Comprehensive tests for atomic write behavior
+- Graceful error handling for corrupted or invalid JSON files (#16)
+  - Custom exception classes: CorruptedFileError and ValidationFailedError
+  - Clear error messages with file path and error location
+  - Recovery suggestions (restore from git, delete file, manual repair)
+  - Handles invalid JSON syntax, truncated files, missing fields, wrong data types
+  - Permission error handling with helpful diagnostics
+  - 10 comprehensive tests for error scenarios
 
 ### Changed
 - All storage operations now use atomic writes for data integrity
 - JSONStorage.write_raw() now uses atomic_write_json() helper
 - ListStorage.save() now uses atomic_write_json() helper
+- JSONStorage.read_raw() and load() now raise descriptive errors on corruption
+- ListStorage.load() now raises descriptive errors on corruption
+- IssueStorage.list_all() continues to skip corrupted files gracefully
 
 ### Fixed
 - Fix subdirectory path resolution for label, milestone, and config commands (#20)
@@ -34,6 +44,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - File writes now atomic, preventing partial writes and corruption
   - Safe concurrent reads during write operations
   - Platform-safe rename handling (POSIX and Windows)
+- Unhelpful error messages when JSON files are corrupted (#16)
+  - Commands now show clear error messages with recovery suggestions
+  - Users can identify and fix corrupted files quickly
+  - No more crashes with cryptic Python tracebacks
 
 ## [0.1.0] - 2025-11-05
 
@@ -52,7 +66,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Click-based CLI interface
 
 ### Known Issues
-- No graceful handling of corrupted JSON files (see #16)
 - Missing comprehensive integration tests (see #5)
 - High cyclomatic complexity in some edit functions (see #6)
 
