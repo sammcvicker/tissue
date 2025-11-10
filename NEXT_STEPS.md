@@ -41,6 +41,22 @@
 
 ## Current State (Last Updated: 2025-11-09)
 
+### ⚠️ Work in Progress
+**Issue #1: Hash-based IDs** - Implementation in progress on branch `feat/issue-1-hash-based-ids`
+- ✅ Core infrastructure complete (hash generation, models, storage, CLI)
+- ✅ Migration tool created and tested (dry-run successful)
+- ⚠️ Tests need updating to work with hash IDs
+- ⚠️ Documentation needs updating
+- ⚠️ Migration not yet run on .tissue/ directory
+
+**DO NOT merge this branch until:**
+1. All tests are updated and passing
+2. Documentation is updated
+3. Migration has been run successfully
+4. End-to-end testing is complete
+
+## Current State
+
 ### What's Working
 - ✅ Basic issue CRUD operations
 - ✅ Label and milestone management
