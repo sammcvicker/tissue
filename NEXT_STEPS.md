@@ -22,7 +22,14 @@
    - Updated README with git branch workflow section
    - Provides stopgap guidance until hash-based IDs implemented
 
-## Current State (Last Updated: 2025-11-07)
+4. ✅ **Issue #5: Comprehensive CLI integration tests** - COMPLETED
+   - Added 17 end-to-end integration tests
+   - Tests cover complete CLI workflows (issue lifecycle, labels, milestones)
+   - Tests filtering, sorting, and JSON output
+   - Tests error handling for edge cases
+   - All 67 tests passing (50 unit + 17 integration)
+
+## Current State (Last Updated: 2025-11-09)
 
 ### What's Working
 - ✅ Basic issue CRUD operations
@@ -38,12 +45,12 @@
 - ✅ JSON output for all list commands (fixed #12)
 - ✅ Type safety with mypy strict mode (fixed #7)
 - ✅ Reduced cyclomatic complexity across codebase (fixed #6)
+- ✅ Comprehensive CLI integration tests (fixed #5)
 
 ### What's Broken
 - No critical bugs currently open!
 
 ### What's Missing
-- ⬜ Comprehensive integration tests (#5)
 - ⬜ CI/CD pipeline (#19)
 - ⬜ Hash-based IDs for merge safety (#1)
 - ⬜ Search functionality (#2)
@@ -67,7 +74,11 @@ Major features: search, dependencies, JSON output
 Major features: templates, bulk ops, git hooks, import/export
 
 ### v1.0.0 - Production Ready (Due: 2025-06-30)
-**Status:** Not started (6 open issues)
+**Status:** In progress (1 completed, 5 open issues)
+- ✅ Issue #5: CLI integration tests (COMPLETED)
+- Issue #15: Performance characteristics documentation
+- Issue #19: CI/CD workflow for automated testing
+- Other testing and documentation improvements
 Focus: testing, documentation, CI/CD, data integrity
 
 ## Suggested Task Order
@@ -81,12 +92,12 @@ Focus: testing, documentation, CI/CD, data integrity
 ### Week 2: Code Quality
 5. ✅ Refactor #6 (complexity) - COMPLETED
 6. ✅ Add #7 (type coverage) - COMPLETED
-7. Start #5 (integration tests) - ongoing
+7. ✅ Add #5 (integration tests) - COMPLETED
 
 ### Week 3: Major Feature Planning
 8. Plan #1 (hash-based IDs) - create migration strategy
 9. Design #2 (search) - architecture decisions
-10. Continue #5 (more tests)
+10. Set up #19 (CI/CD pipeline)
 
 ### Week 4: Infrastructure
 11. Set up #19 (CI/CD)
@@ -133,22 +144,22 @@ Focus: testing, documentation, CI/CD, data integrity
 
 ## Context for Next Session
 
-**Just completed:** Issue #9 (merge conflict resolution documentation)
-- Created comprehensive MERGE_CONFLICTS.md guide (319 lines)
-- Documented 4 common conflict scenarios:
-  - Different comments added to same issue
-  - Different label changes
-  - ID collisions from parallel branch work
-  - Status vs. content changes
-- Provided step-by-step resolution instructions for each scenario
-- Included prevention strategies (branch-per-issue workflow, communication)
-- Added emergency recovery procedures and validation checklist
-- Updated README.md with "Working with Git Branches" section
-- Added best practices and workflow examples
-- All 50 tests continue to pass
-- Provides clear guidance for teams until hash-based IDs (#1) implemented
+**Just completed:** Issue #5 (CLI integration tests)
+- Added 17 comprehensive end-to-end integration tests
+- Tests cover complete CLI workflows:
+  - Issue lifecycle: create, edit, view, close, reopen, comment
+  - Label management: create, list, add to issues, filter by label
+  - Milestone management: create, list, add to issues
+  - Filtering and sorting: by status, label, milestone
+  - JSON output mode for automation
+  - Error handling for non-existent resources
+- Created reusable test fixtures and helpers
+- All 67 tests passing (50 unit + 17 integration)
+- Tests use temporary directories to avoid side effects
+- Proper working directory handling for CLI testing
 
 **Previous completions:**
+- Issue #9 (merge conflict resolution documentation) - Comprehensive MERGE_CONFLICTS.md guide
 - Issue #7 (type coverage and mypy strict mode) - Full type safety with zero errors
 - Issue #6 (complexity reduction) - Refactored edit functions, improved from C to A complexity
 - Issue #12 (JSON output) - Added --json flag to all list commands
@@ -164,19 +175,19 @@ The repository has:
 - JSON output for automation and scripting
 - Type safety with mypy strict mode
 - Low cyclomatic complexity (average A rating)
-- 50 comprehensive tests
+- 67 comprehensive tests (50 unit + 17 integration)
 - Clear roadmap through v1.0.0
 
-**Best starting point for next session:** Issue #1 (hash-based IDs) or Issue #5 (integration tests)
+**Best starting point for next session:** Issue #1 (hash-based IDs) or Issue #19 (CI/CD)
 - Issue #1 is the only remaining issue for v0.2.0 milestone but requires careful planning
   - Breaking change requiring migration tooling
   - Should create detailed implementation plan first
   - Consider creating sub-issues for: design, implementation, migration, testing
-- Issue #5 is good for v1.0.0 progress
-  - Currently have 50 unit tests, need integration tests for CLI commands
-  - Will ensure end-to-end functionality works correctly
-  - Use pytest fixtures for temp .tissue directories
-  - Mock editor calls in tests
+- Issue #19 (CI/CD workflow) is a natural next step after completing tests
+  - Can leverage the 67 tests we now have
+  - Set up GitHub Actions or similar for automated testing
+  - Ensure tests run on every commit/PR
+  - Good foundation for v1.0.0 quality goals
 
 **Other good choices:**
 - Issue #14 (configuration preferences) for v0.3.0 milestone progress
@@ -192,4 +203,4 @@ The repository has:
 - Commit all .tissue/ changes after updating issues
 
 ---
-*Last updated: 2025-11-07 after completing issue #9*
+*Last updated: 2025-11-09 after completing issue #5*
