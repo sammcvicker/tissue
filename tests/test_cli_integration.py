@@ -5,8 +5,6 @@ import os
 from contextlib import contextmanager
 from pathlib import Path
 
-import pytest
-
 from tissue.cli.main import cli
 
 
@@ -58,7 +56,7 @@ class TestInitCommand:
 
     def test_init_with_existing_directory_prompts(self, cli_runner):
         """Test that init prompts when directory exists."""
-        with in_temp_tissue_repo(cli_runner) as root:
+        with in_temp_tissue_repo(cli_runner):
             result = cli_runner.invoke(
                 cli,
                 ["init", "--author", "test@example.com", "--tissue-dir", ".tissue"],
@@ -95,7 +93,7 @@ class TestIssueLifecycle:
 
     def test_list_issues(self, cli_runner):
         """Test listing issues."""
-        with in_temp_tissue_repo(cli_runner) as root:
+        with in_temp_tissue_repo(cli_runner):
             # Create a few issues
             cli_runner.invoke(cli, ["create", "--title", "Issue 1"])
             cli_runner.invoke(cli, ["create", "--title", "Issue 2"])
@@ -109,7 +107,7 @@ class TestIssueLifecycle:
 
     def test_view_issue(self, cli_runner):
         """Test viewing issue details."""
-        with in_temp_tissue_repo(cli_runner) as root:
+        with in_temp_tissue_repo(cli_runner):
             # Create an issue
             cli_runner.invoke(
                 cli,
@@ -200,7 +198,7 @@ class TestLabelManagement:
 
     def test_create_and_list_labels(self, cli_runner):
         """Test creating and listing labels."""
-        with in_temp_tissue_repo(cli_runner) as root:
+        with in_temp_tissue_repo(cli_runner):
             # Create labels
             result = cli_runner.invoke(
                 cli,
@@ -235,7 +233,7 @@ class TestLabelManagement:
 
     def test_filter_by_label(self, cli_runner):
         """Test filtering issues by label."""
-        with in_temp_tissue_repo(cli_runner) as root:
+        with in_temp_tissue_repo(cli_runner):
             # Create label and issues
             cli_runner.invoke(cli, ["label", "create", "bug"])
             cli_runner.invoke(cli, ["create", "--title", "Bug Issue", "--label", "bug"])
@@ -254,7 +252,7 @@ class TestMilestoneManagement:
 
     def test_create_and_list_milestones(self, cli_runner):
         """Test creating and listing milestones."""
-        with in_temp_tissue_repo(cli_runner) as root:
+        with in_temp_tissue_repo(cli_runner):
             # Create milestone
             result = cli_runner.invoke(
                 cli,
@@ -293,7 +291,7 @@ class TestFilteringAndSorting:
 
     def test_filter_by_status(self, cli_runner):
         """Test filtering issues by status."""
-        with in_temp_tissue_repo(cli_runner) as root:
+        with in_temp_tissue_repo(cli_runner):
             # Create open and closed issues
             cli_runner.invoke(cli, ["create", "--title", "Open Issue"])
             cli_runner.invoke(cli, ["create", "--title", "Closed Issue"])
@@ -308,7 +306,7 @@ class TestFilteringAndSorting:
 
     def test_json_output(self, cli_runner):
         """Test JSON output format."""
-        with in_temp_tissue_repo(cli_runner) as root:
+        with in_temp_tissue_repo(cli_runner):
             # Create an issue
             cli_runner.invoke(cli, ["create", "--title", "Test Issue"])
 
@@ -329,7 +327,7 @@ class TestErrorHandling:
 
     def test_view_nonexistent_issue(self, cli_runner):
         """Test viewing a non-existent issue."""
-        with in_temp_tissue_repo(cli_runner) as root:
+        with in_temp_tissue_repo(cli_runner):
             result = cli_runner.invoke(cli, ["view", "999"])
 
             assert result.exit_code != 0

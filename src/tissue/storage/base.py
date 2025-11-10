@@ -1,10 +1,11 @@
 """Base storage interface."""
 
+import contextlib
 import json
 import os
 import tempfile
 from pathlib import Path
-from typing import Any, Generic, TypeVar
+from typing import Any, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
@@ -37,11 +38,13 @@ class StorageError(Exception):
 
 class CorruptedFileError(StorageError):
     """Exception raised when a JSON file is corrupted or invalid."""
+
     pass
 
 
 class ValidationFailedError(StorageError):
     """Exception raised when data validation fails."""
+
     pass
 
 
@@ -65,14 +68,12 @@ def atomic_write_json(file_path: Path, data: Any) -> None:
     # Create temp file in same directory for atomic rename
     # (rename across filesystems may not be atomic)
     fd, temp_path = tempfile.mkstemp(
-        dir=file_path.parent,
-        prefix=f".{file_path.name}.",
-        suffix=".tmp"
+        dir=file_path.parent, prefix=f".{file_path.name}.", suffix=".tmp"
     )
 
     try:
         # Write to temp file
-        with os.fdopen(fd, 'w') as f:
+        with os.fdopen(fd, "w") as f:
             json.dump(data, f, indent=2, default=str)
             f.flush()
             # Ensure data is written to disk
@@ -91,14 +92,12 @@ def atomic_write_json(file_path: Path, data: Any) -> None:
 
     except Exception:
         # Clean up temp file on error
-        try:
+        with contextlib.suppress(OSError):
             Path(temp_path).unlink()
-        except OSError:
-            pass
         raise
 
 
-class JSONStorage(Generic[T]):
+class JSONStorage[T: BaseModel]:
     """Base class for JSON file storage."""
 
     def __init__(self, file_path: Path, model_class: type[T]):
@@ -133,7 +132,7 @@ class JSONStorage(Generic[T]):
             return None
 
         try:
-            with open(self.file_path, "r") as f:
+            with open(self.file_path) as f:
                 return json.load(f)
         except json.JSONDecodeError as e:
             raise CorruptedFileError(
@@ -143,7 +142,7 @@ class JSONStorage(Generic[T]):
                     f"Restore from git: git checkout {self.file_path}",
                     f"Delete corrupted file: rm {self.file_path}",
                     f"Manual repair: edit {self.file_path}",
-                ]
+                ],
             ) from e
         except PermissionError as e:
             raise CorruptedFileError(
@@ -152,7 +151,7 @@ class JSONStorage(Generic[T]):
                 suggestions=[
                     f"Check file permissions: ls -l {self.file_path}",
                     f"Fix permissions: chmod 644 {self.file_path}",
-                ]
+                ],
             ) from e
         except OSError as e:
             raise CorruptedFileError(
@@ -160,8 +159,8 @@ class JSONStorage(Generic[T]):
                 self.file_path,
                 suggestions=[
                     f"Check if file exists: ls -l {self.file_path}",
-                    f"Check disk space: df -h",
-                ]
+                    "Check disk space: df -h",
+                ],
             ) from e
 
     def write_raw(self, data: Any) -> None:
@@ -197,7 +196,7 @@ class JSONStorage(Generic[T]):
                     f"Restore from git: git checkout {self.file_path}",
                     f"View file contents: cat {self.file_path}",
                     f"Delete corrupted file: rm {self.file_path}",
-                ]
+                ],
             ) from e
 
     def save(self, obj: T) -> None:
@@ -205,7 +204,7 @@ class JSONStorage(Generic[T]):
         self.write_raw(obj.model_dump(mode="json"))
 
 
-class ListStorage(Generic[T]):
+class ListStorage[T: BaseModel]:
     """Storage for lists of objects."""
 
     def __init__(self, file_path: Path, model_class: type[T]):
@@ -240,7 +239,7 @@ class ListStorage(Generic[T]):
             return []
 
         try:
-            with open(self.file_path, "r") as f:
+            with open(self.file_path) as f:
                 data = json.load(f)
         except json.JSONDecodeError as e:
             raise CorruptedFileError(
@@ -250,7 +249,7 @@ class ListStorage(Generic[T]):
                     f"Restore from git: git checkout {self.file_path}",
                     f"Delete corrupted file: rm {self.file_path}",
                     f"Manual repair: edit {self.file_path}",
-                ]
+                ],
             ) from e
         except PermissionError as e:
             raise CorruptedFileError(
@@ -259,7 +258,7 @@ class ListStorage(Generic[T]):
                 suggestions=[
                     f"Check file permissions: ls -l {self.file_path}",
                     f"Fix permissions: chmod 644 {self.file_path}",
-                ]
+                ],
             ) from e
         except OSError as e:
             raise CorruptedFileError(
@@ -267,8 +266,8 @@ class ListStorage(Generic[T]):
                 self.file_path,
                 suggestions=[
                     f"Check if file exists: ls -l {self.file_path}",
-                    f"Check disk space: df -h",
-                ]
+                    "Check disk space: df -h",
+                ],
             ) from e
 
         try:
@@ -286,7 +285,7 @@ class ListStorage(Generic[T]):
                     f"Restore from git: git checkout {self.file_path}",
                     f"View file contents: cat {self.file_path}",
                     f"Delete corrupted file: rm {self.file_path}",
-                ]
+                ],
             ) from e
 
     def save(self, objects: list[T]) -> None:

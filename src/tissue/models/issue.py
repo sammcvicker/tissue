@@ -1,14 +1,13 @@
 """Issue and Comment data models."""
 
-from datetime import datetime, timezone
-from typing import Optional
+from datetime import UTC, datetime
 
 from pydantic import BaseModel, Field
 
 
 def utc_now() -> datetime:
     """Get current UTC time with timezone info."""
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class Comment(BaseModel):
@@ -20,7 +19,17 @@ class Comment(BaseModel):
     created_at: datetime = Field(default_factory=utc_now, description="Creation timestamp")
     updated_at: datetime = Field(default_factory=utc_now, description="Last update timestamp")
 
-    model_config = {"json_schema_extra": {"example": {"id": 1, "author": "user@example.com", "body": "This is a comment", "created_at": "2025-01-01T00:00:00Z", "updated_at": "2025-01-01T00:00:00Z"}}}
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "id": 1,
+                "author": "user@example.com",
+                "body": "This is a comment",
+                "created_at": "2025-01-01T00:00:00Z",
+                "updated_at": "2025-01-01T00:00:00Z",
+            }
+        }
+    }
 
 
 class Issue(BaseModel):
@@ -33,10 +42,10 @@ class Issue(BaseModel):
     author: str = Field(..., description="Issue creator")
     assignees: list[str] = Field(default_factory=list, description="Assigned users")
     labels: list[str] = Field(default_factory=list, description="Label names")
-    milestone: Optional[str] = Field(default=None, description="Milestone name")
+    milestone: str | None = Field(default=None, description="Milestone name")
     created_at: datetime = Field(default_factory=utc_now, description="Creation timestamp")
     updated_at: datetime = Field(default_factory=utc_now, description="Last update timestamp")
-    closed_at: Optional[datetime] = Field(default=None, description="Close timestamp")
+    closed_at: datetime | None = Field(default=None, description="Close timestamp")
     comments: list[Comment] = Field(default_factory=list, description="Issue comments")
 
     model_config = {

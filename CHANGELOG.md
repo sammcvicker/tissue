@@ -8,6 +8,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- CI/CD workflows for automated testing and releases (#19)
+  - GitHub Actions workflow for testing (runs on push/PR to main)
+  - Tests run on Ubuntu, macOS, and Windows with Python 3.13
+  - Automated pytest with coverage reporting to Codecov
+  - Mypy type checking in CI
+  - Ruff linting and formatting checks
+  - Radon complexity checking (enforces average grade A/B)
+  - Automated release workflow (builds and publishes to PyPI on version tags)
+  - GitHub release creation with changelog extraction
+  - Dependabot configuration for automated dependency updates
+  - Added CI badges to README (test status, coverage, Python version, license)
+  - Comprehensive CONTRIBUTING.md guide with development setup, quality standards, and PR process
+- Development tooling configuration (#19)
+  - Added pytest-cov for test coverage reporting (configured for 80% minimum)
+  - Added ruff for fast linting and formatting (configured with common rules)
+  - Added radon for cyclomatic complexity analysis
+  - Configured ruff with PEP 8, pyflakes, isort, pyupgrade, bugbear, and simplify rules
+  - Added pytest configuration with strict markers and coverage exclusions
+  - All development dependencies now in pyproject.toml dev group
 - Comprehensive CLI integration tests (#5)
   - Added 17 end-to-end integration tests covering full CLI workflows
   - Test complete issue lifecycle (create, edit, view, close, reopen, comment)
@@ -36,6 +55,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Better code maintainability with explicit type contracts
 
 ### Changed
+- Improved code quality with ruff linting (#19)
+  - Fixed exception handling to use proper `raise ... from` syntax
+  - Removed ambiguous single-letter variable names (l -> lbl, existing)
+  - Fixed duplicate console import in issue.py
+  - Removed unused variables in test files
+  - Applied ruff auto-formatting across entire codebase
+  - All code now passes ruff linting with zero errors
 - Reduced cyclomatic complexity in edit functions (#6)
   - Extracted validation logic into separate helper functions
   - Separated update logic into dedicated functions
