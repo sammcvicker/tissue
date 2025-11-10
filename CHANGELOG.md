@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Comprehensive CLI integration tests (#5)
+  - Added 17 end-to-end integration tests covering full CLI workflows
+  - Test complete issue lifecycle (create, edit, view, close, reopen, comment)
+  - Test label management and filtering
+  - Test milestone management
+  - Test JSON output mode
+  - Test error handling for non-existent resources
+  - Created reusable test fixtures and helpers for CLI testing
+  - All 67 tests passing (50 unit + 17 integration)
 - Merge conflict resolution guide and best practices (#9)
   - Created comprehensive MERGE_CONFLICTS.md documentation
   - Covers common conflict scenarios (comments, labels, ID collisions)
