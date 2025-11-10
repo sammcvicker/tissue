@@ -108,7 +108,7 @@ def create_label(name: str, description: str, color: str | None) -> None:
         console.print(f"[green]✓[/green] Created label '{name}' with color {color}")
     except ValueError as e:
         console.print(f"[red]Error:[/red] {e}")
-        raise click.Abort()
+        raise click.Abort() from e
 
 
 @label_group.command(name="edit")

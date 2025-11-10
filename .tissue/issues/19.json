@@ -11,7 +11,15 @@
   ],
   "milestone": "v1.0.0",
   "created_at": "2025-11-04T16:31:17.339300Z",
-  "updated_at": "2025-11-04T16:31:17.339462Z",
+  "updated_at": "2025-11-10T03:44:10.442993Z",
   "closed_at": null,
-  "comments": []
+  "comments": [
+    {
+      "id": 15,
+      "author": "sammcvicker@protonmail.com",
+      "body": "Started work in branch: feat/issue-19-ci-cd-workflow",
+      "created_at": "2025-11-10T03:44:10.442809Z",
+      "updated_at": "2025-11-10T03:44:10.442989Z"
+    }
+  ]
 }

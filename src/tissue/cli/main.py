@@ -59,21 +59,46 @@ cli.add_command(label_group, name="label")
 cli.add_command(milestone_group, name="milestone")
 cli.add_command(config_group, name="config")
 
+
 # Convenience aliases for common issue commands
 @cli.command(name="list")
-@click.option("--status", type=click.Choice(["open", "closed", "all"]), default="open", help="Filter by status")
+@click.option(
+    "--status",
+    type=click.Choice(["open", "closed", "all"]),
+    default="open",
+    help="Filter by status",
+)
 @click.option("--label", multiple=True, help="Filter by label")
 @click.option("--milestone", help="Filter by milestone")
 @click.option("--assignee", help="Filter by assignee")
-@click.option("--sort", type=click.Choice(["id", "created", "updated"]), default="id", help="Sort order")
+@click.option(
+    "--sort", type=click.Choice(["id", "created", "updated"]), default="id", help="Sort order"
+)
 @click.option("--reverse", is_flag=True, help="Reverse sort order")
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON")
-def list_issues(status: str, label: tuple[str], milestone: str | None, assignee: str | None, sort: str, reverse: bool, output_json: bool) -> None:
+def list_issues(
+    status: str,
+    label: tuple[str],
+    milestone: str | None,
+    assignee: str | None,
+    sort: str,
+    reverse: bool,
+    output_json: bool,
+) -> None:
     """List issues (alias for 'tissue issue list')."""
     from tissue.cli.issue import list_cmd
 
     ctx = click.get_current_context()
-    ctx.invoke(list_cmd, status=status, label=label, milestone=milestone, assignee=assignee, sort=sort, reverse=reverse, output_json=output_json)
+    ctx.invoke(
+        list_cmd,
+        status=status,
+        label=label,
+        milestone=milestone,
+        assignee=assignee,
+        sort=sort,
+        reverse=reverse,
+        output_json=output_json,
+    )
 
 
 @cli.command(name="create")
@@ -82,7 +107,9 @@ def list_issues(status: str, label: tuple[str], milestone: str | None, assignee:
 @click.option("--label", multiple=True, help="Add label")
 @click.option("--milestone", help="Set milestone")
 @click.option("--assignee", multiple=True, help="Add assignee")
-def create_issue(title: str, body: str | None, label: tuple[str], milestone: str | None, assignee: tuple[str]) -> None:
+def create_issue(
+    title: str, body: str | None, label: tuple[str], milestone: str | None, assignee: tuple[str]
+) -> None:
     """Create a new issue (alias for 'tissue issue create')."""
     from tissue.cli.issue import create
 

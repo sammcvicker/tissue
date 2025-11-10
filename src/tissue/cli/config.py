@@ -25,8 +25,10 @@ def get_config(key: str) -> None:
         console.print(f"{key} = {value}")
     except AttributeError:
         console.print(f"[red]Error:[/red] Unknown configuration key '{key}'")
-        console.print("\n[dim]Available keys: author, tissue_dir, next_issue_id, next_comment_id[/dim]")
-        raise click.Abort()
+        console.print(
+            "\n[dim]Available keys: author, tissue_dir, next_issue_id, next_comment_id[/dim]"
+        )
+        raise click.Abort() from None
 
 
 @config_group.command(name="set")
@@ -48,7 +50,7 @@ def set_config(key: str, value: str) -> None:
         console.print(f"[green]✓[/green] Set {key} = {value}")
     except Exception as e:
         console.print(f"[red]Error:[/red] {e}")
-        raise click.Abort()
+        raise click.Abort() from e
 
 
 @config_group.command(name="list")

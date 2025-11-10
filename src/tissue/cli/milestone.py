@@ -14,7 +14,9 @@ from tissue.utils.display import create_milestones_table
 console = Console()
 
 
-def _count_open_issues_by_milestone(milestones: list[Milestone], issue_storage: IssueStorage) -> dict[str, int]:
+def _count_open_issues_by_milestone(
+    milestones: list[Milestone], issue_storage: IssueStorage
+) -> dict[str, int]:
     """Count open issues for each milestone.
 
     Args:
@@ -27,7 +29,9 @@ def _count_open_issues_by_milestone(milestones: list[Milestone], issue_storage: 
     all_issues = issue_storage.filter_issues(status="open")
     issue_counts = {}
     for milestone in milestones:
-        issue_counts[milestone.name] = sum(1 for issue in all_issues if issue.milestone == milestone.name)
+        issue_counts[milestone.name] = sum(
+            1 for issue in all_issues if issue.milestone == milestone.name
+        )
     return issue_counts
 
 
@@ -47,7 +51,7 @@ def _parse_due_date(due_date_str: str) -> datetime:
         return datetime.fromisoformat(due_date_str)
     except ValueError:
         console.print("[red]Error:[/red] Invalid date format. Use YYYY-MM-DD")
-        raise click.Abort()
+        raise click.Abort() from None
 
 
 def _apply_milestone_updates(
@@ -86,7 +90,12 @@ def milestone_group() -> None:
 
 
 @milestone_group.command(name="list")
-@click.option("--status", type=click.Choice(["open", "closed", "all"]), default="open", help="Filter by status")
+@click.option(
+    "--status",
+    type=click.Choice(["open", "closed", "all"]),
+    default="open",
+    help="Filter by status",
+)
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON")
 def list_milestones(status: str, output_json: bool) -> None:
     """List all milestones."""
@@ -150,7 +159,7 @@ def create_milestone(name: str, title: str | None, description: str, due_date: s
         console.print(f"[green]✓[/green] Created milestone '{name}'")
     except ValueError as e:
         console.print(f"[red]Error:[/red] {e}")
-        raise click.Abort()
+        raise click.Abort() from e
 
 
 @milestone_group.command(name="edit")
@@ -159,7 +168,13 @@ def create_milestone(name: str, title: str | None, description: str, due_date: s
 @click.option("--title", help="Update title")
 @click.option("--description", help="Update description")
 @click.option("--due-date", help="Update due date (ISO format: YYYY-MM-DD)")
-def edit_milestone(name: str, new_name: str | None, title: str | None, description: str | None, due_date: str | None) -> None:
+def edit_milestone(
+    name: str,
+    new_name: str | None,
+    title: str | None,
+    description: str | None,
+    due_date: str | None,
+) -> None:
     """Edit a milestone."""
     milestone_storage = MilestoneStorage()
 

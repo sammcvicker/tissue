@@ -74,7 +74,9 @@ def create_labels_table(labels: list[Label]) -> Table:
     return table
 
 
-def create_milestones_table(milestones: list[Milestone], issue_counts: dict[str, int] | None = None) -> Table:
+def create_milestones_table(
+    milestones: list[Milestone], issue_counts: dict[str, int] | None = None
+) -> Table:
     """Create a Rich table for displaying milestones.
 
     Args:
@@ -154,6 +156,8 @@ def display_issue_detail(issue: Issue) -> None:
     if issue.comments:
         console.print(f"\n[bold]Comments ({len(issue.comments)}):[/bold]\n")
         for comment in issue.comments:
-            console.print(f"[bold]{comment.author}[/bold] commented {relative_time(comment.created_at)}:")
+            console.print(
+                f"[bold]{comment.author}[/bold] commented {relative_time(comment.created_at)}:"
+            )
             console.print(Markdown(comment.body))
             console.print()

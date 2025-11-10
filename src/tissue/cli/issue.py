@@ -1,18 +1,14 @@
 """Issue management commands."""
 
 import json
-from pathlib import Path
 
 import click
-from rich.console import Console
 
 from tissue.models.issue import Comment, Issue
 from tissue.storage.config import ConfigStorage
 from tissue.storage.issue import IssueStorage
 from tissue.utils.display import console, create_issues_table, display_issue_detail
 from tissue.utils.editor import open_editor
-
-console = Console()
 
 
 def _validate_labels(labels: tuple[str, ...]) -> None:
@@ -72,7 +68,9 @@ def issue_group() -> None:
 @click.option("--label", multiple=True, help="Add label")
 @click.option("--milestone", help="Set milestone")
 @click.option("--assignee", multiple=True, help="Add assignee")
-def create(title: str, body: str | None, label: tuple[str], milestone: str | None, assignee: tuple[str]) -> None:
+def create(
+    title: str, body: str | None, label: tuple[str], milestone: str | None, assignee: tuple[str]
+) -> None:
     """Create a new issue."""
     config_storage = ConfigStorage()
     config = config_storage.load()
@@ -108,14 +106,29 @@ def create(title: str, body: str | None, label: tuple[str], milestone: str | Non
 
 
 @issue_group.command(name="list")
-@click.option("--status", type=click.Choice(["open", "closed", "all"]), default="open", help="Filter by status")
+@click.option(
+    "--status",
+    type=click.Choice(["open", "closed", "all"]),
+    default="open",
+    help="Filter by status",
+)
 @click.option("--label", multiple=True, help="Filter by label")
 @click.option("--milestone", help="Filter by milestone")
 @click.option("--assignee", help="Filter by assignee")
-@click.option("--sort", type=click.Choice(["id", "created", "updated"]), default="id", help="Sort order")
+@click.option(
+    "--sort", type=click.Choice(["id", "created", "updated"]), default="id", help="Sort order"
+)
 @click.option("--reverse", is_flag=True, help="Reverse sort order")
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON")
-def list_cmd(status: str, label: tuple[str], milestone: str | None, assignee: str | None, sort: str, reverse: bool, output_json: bool) -> None:
+def list_cmd(
+    status: str,
+    label: tuple[str],
+    milestone: str | None,
+    assignee: str | None,
+    sort: str,
+    reverse: bool,
+    output_json: bool,
+) -> None:
     """List issues."""
     issue_storage = IssueStorage()
 
@@ -243,7 +256,9 @@ def edit(
     _validate_milestone(milestone)
 
     # Apply updates
-    _apply_issue_updates(issue, title, body, add_label, remove_label, milestone, add_assignee, remove_assignee)
+    _apply_issue_updates(
+        issue, title, body, add_label, remove_label, milestone, add_assignee, remove_assignee
+    )
 
     # Save
     issue_storage.save(issue)

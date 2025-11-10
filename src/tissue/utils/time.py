@@ -1,6 +1,6 @@
 """Time and date utilities."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 
 def relative_time(dt: datetime) -> str:
@@ -12,9 +12,9 @@ def relative_time(dt: datetime) -> str:
     Returns:
         Human-readable relative time string
     """
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
+        dt = dt.replace(tzinfo=UTC)
 
     diff = now - dt
     seconds = diff.total_seconds()

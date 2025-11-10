@@ -46,7 +46,7 @@ class LabelStorage:
         """Create a new label."""
         labels = self.load_all()
         # Check for duplicate
-        if any(l.name == label.name for l in labels):
+        if any(existing.name == label.name for existing in labels):
             raise ValueError(f"Label '{label.name}' already exists")
         labels.append(label)
         self.save_all(labels)
@@ -73,7 +73,7 @@ class LabelStorage:
         """
         labels = self.load_all()
         original_count = len(labels)
-        labels = [l for l in labels if l.name != name]
+        labels = [lbl for lbl in labels if lbl.name != name]
         if len(labels) < original_count:
             self.save_all(labels)
             return True

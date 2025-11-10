@@ -10,4 +10,8 @@ class Label(BaseModel):
     description: str = Field(default="", description="Label description")
     color: str = Field(..., pattern="^#[0-9A-Fa-f]{6}$", description="Hex color code")
 
-    model_config = {"json_schema_extra": {"example": {"name": "bug", "description": "Something isn't working", "color": "#d73a4a"}}}
+    model_config = {
+        "json_schema_extra": {
+            "example": {"name": "bug", "description": "Something isn't working", "color": "#d73a4a"}
+        }
+    }

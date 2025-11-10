@@ -1,7 +1,6 @@
 """Milestone data model."""
 
 from datetime import datetime
-from typing import Optional
 
 from pydantic import BaseModel, Field
 
@@ -12,7 +11,7 @@ class Milestone(BaseModel):
     name: str = Field(..., min_length=1, description="Milestone identifier (unique)")
     title: str = Field(..., min_length=1, description="Display title")
     description: str = Field(default="", description="Milestone description")
-    due_date: Optional[datetime] = Field(default=None, description="Target completion date")
+    due_date: datetime | None = Field(default=None, description="Target completion date")
     status: str = Field(default="open", pattern="^(open|closed)$", description="Milestone status")
 
     model_config = {

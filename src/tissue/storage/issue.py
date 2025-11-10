@@ -1,7 +1,7 @@
 """Issue storage."""
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 from tissue.models.issue import Issue
 from tissue.storage.base import JSONStorage
@@ -159,7 +159,9 @@ class IssueStorage:
         issues = _filter_by_assignee(issues, assignee)
         return issues
 
-    def sort_issues(self, issues: list[Issue], sort_by: str = "id", reverse: bool = False) -> list[Issue]:
+    def sort_issues(
+        self, issues: list[Issue], sort_by: str = "id", reverse: bool = False
+    ) -> list[Issue]:
         """Sort issues by a field.
 
         Args:

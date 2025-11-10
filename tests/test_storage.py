@@ -2,7 +2,6 @@
 
 import json
 import os
-import signal
 import tempfile
 from pathlib import Path
 
@@ -219,7 +218,7 @@ class TestAtomicWrites:
         atomic_write_json(test_file, data)
 
         assert test_file.exists()
-        with open(test_file, "r") as f:
+        with open(test_file) as f:
             loaded = json.load(f)
         assert loaded == data
 
@@ -236,7 +235,7 @@ class TestAtomicWrites:
         atomic_write_json(test_file, new_data)
 
         # Verify new data
-        with open(test_file, "r") as f:
+        with open(test_file) as f:
             loaded = json.load(f)
         assert loaded == new_data
         assert "old" not in loaded
@@ -249,7 +248,7 @@ class TestAtomicWrites:
         atomic_write_json(test_file, data)
 
         assert test_file.exists()
-        with open(test_file, "r") as f:
+        with open(test_file) as f:
             loaded = json.load(f)
         assert loaded == data
 
@@ -313,7 +312,7 @@ class TestAtomicWrites:
 
         # Check for hidden temp files too
         all_files = []
-        for root, dirs, files in os.walk(temp_tissue_dir):
+        for root, _dirs, files in os.walk(temp_tissue_dir):
             all_files.extend([Path(root) / f for f in files])
         temp_files = [f for f in all_files if ".tmp" in f.name]
         assert len(temp_files) == 0
@@ -327,7 +326,7 @@ class TestAtomicWrites:
         atomic_write_json(test_file, initial_data)
 
         # Simulate concurrent read by reading the file
-        with open(test_file, "r") as f:
+        with open(test_file) as f:
             read_data = json.load(f)
         assert read_data == initial_data
 
@@ -336,7 +335,7 @@ class TestAtomicWrites:
         atomic_write_json(test_file, new_data)
 
         # Verify we can still read and get consistent data
-        with open(test_file, "r") as f:
+        with open(test_file) as f:
             read_data = json.load(f)
         assert read_data == new_data
 
@@ -349,7 +348,7 @@ class TestAtomicWrites:
 
         # Verify file exists and contains correct data
         assert test_file.exists()
-        with open(test_file, "r") as f:
+        with open(test_file) as f:
             loaded = json.load(f)
         assert loaded == data
 
@@ -406,12 +405,15 @@ class TestErrorHandling:
 
         # Write JSON missing required field (title)
         with open(issue_file, "w") as f:
-            json.dump({
-                "id": 3,
-                "author": "test@example.com",
-                "status": "open",
-                # Missing "title" field
-            }, f)
+            json.dump(
+                {
+                    "id": 3,
+                    "author": "test@example.com",
+                    "status": "open",
+                    # Missing "title" field
+                },
+                f,
+            )
 
         with pytest.raises(ValidationFailedError) as exc_info:
             issue_storage.load(3)
@@ -429,12 +431,15 @@ class TestErrorHandling:
 
         # Write JSON with wrong data type (id should be int, not string)
         with open(issue_file, "w") as f:
-            json.dump({
-                "id": "not-a-number",  # Wrong type
-                "title": "Test Issue",
-                "author": "test@example.com",
-                "status": "open",
-            }, f)
+            json.dump(
+                {
+                    "id": "not-a-number",  # Wrong type
+                    "title": "Test Issue",
+                    "author": "test@example.com",
+                    "status": "open",
+                },
+                f,
+            )
 
         with pytest.raises(ValidationFailedError) as exc_info:
             issue_storage.load(4)
@@ -452,7 +457,7 @@ class TestErrorHandling:
         issue_file = temp_tissue_dir / "issues" / "5.json"
 
         # Make file unreadable (only on Unix-like systems)
-        if os.name != 'nt':  # Skip on Windows
+        if os.name != "nt":  # Skip on Windows
             os.chmod(issue_file, 0o000)
 
             try:
@@ -491,12 +496,15 @@ class TestErrorHandling:
 
         # Write JSON with invalid data (missing required field)
         with open(labels_file, "w") as f:
-            json.dump([
-                {
-                    "name": "bug",
-                    # Missing "description" and "color" fields
-                }
-            ], f)
+            json.dump(
+                [
+                    {
+                        "name": "bug",
+                        # Missing "description" and "color" fields
+                    }
+                ],
+                f,
+            )
 
         with pytest.raises(ValidationFailedError) as exc_info:
             label_storage.load_all()
@@ -530,7 +538,7 @@ class TestErrorHandling:
         issue_file.parent.mkdir(parents=True, exist_ok=True)
 
         with open(issue_file, "w") as f:
-            f.write('invalid json')
+            f.write("invalid json")
 
         with pytest.raises(CorruptedFileError) as exc_info:
             issue_storage.load(99)
