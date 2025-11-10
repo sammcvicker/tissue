@@ -11,7 +11,22 @@
   ],
   "milestone": "v0.2.0",
   "created_at": "2025-11-04T16:28:14.721913Z",
-  "updated_at": "2025-11-04T16:28:14.722067Z",
+  "updated_at": "2025-11-10T03:58:26.041510Z",
   "closed_at": null,
-  "comments": []
+  "comments": [
+    {
+      "id": 17,
+      "author": "sammcvicker@protonmail.com",
+      "body": "Started work in branch: feat/issue-1-hash-based-ids. Planning implementation approach.",
+      "created_at": "2025-11-10T03:51:36.676463Z",
+      "updated_at": "2025-11-10T03:51:36.676639Z"
+    },
+    {
+      "id": 18,
+      "author": "sammcvicker@protonmail.com",
+      "body": "Implementation progress update:\n\n## Completed\n- \u2705 Created hash generation utilities (SHA256-based IDs)\n- \u2705 Updated Issue and Comment models to use string IDs\n- \u2705 Added static methods for hash generation\n- \u2705 Updated IssueStorage to handle short hash resolution\n- \u2705 Updated all CLI commands to accept hash-based IDs\n- \u2705 Updated display utilities to show short hashes (8 chars)\n- \u2705 Removed ID counters from Config model\n- \u2705 Created migration tool (tissue migrate command)\n- \u2705 Fixed circular import issues\n\n## Remaining Work\n- [ ] Update all tests to work with hash-based IDs\n- [ ] Update README, PRD, and CHANGELOG documentation\n- [ ] Run migration on .tissue directory\n- [ ] Test full workflow end-to-end\n\n## Migration Tool\nThe `tissue migrate` command is ready and tested in dry-run mode. It will:\n- Convert all issue IDs from integers to SHA256 hashes\n- Convert all comment IDs to hash-based IDs\n- Remove next_issue_id and next_comment_id from config\n- Create automatic backup at .tissue.backup/\n\nReady to commit this progress and complete remaining work in next session.",
+      "created_at": "2025-11-10T03:58:26.041328Z",
+      "updated_at": "2025-11-10T03:58:26.041506Z"
+    }
+  ]
 }

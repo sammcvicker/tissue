@@ -86,9 +86,12 @@ def create(
             console.print("[yellow]No description provided[/yellow]")
             body = ""
 
+    # Generate hash-based ID
+    issue_id = Issue.generate_id(title=title, author=config.author, body=body)
+
     # Create issue
     issue = Issue(
-        id=config.get_next_issue_id(),
+        id=issue_id,
         title=title,
         body=body,
         author=config.author,
@@ -97,12 +100,14 @@ def create(
         assignees=list(assignee),
     )
 
-    # Save issue and update config
+    # Save issue (no need to update config anymore)
     issue_storage = IssueStorage()
     issue_storage.save(issue)
-    config_storage.save(config)
 
-    console.print(f"[green]✓[/green] Created issue #{issue.id}: {issue.title}")
+    # Import for display
+    from tissue.utils.hash import short_hash
+
+    console.print(f"[green]✓[/green] Created issue #{short_hash(issue.id)}: {issue.title}")
 
 
 @issue_group.command(name="list")
@@ -163,10 +168,10 @@ def list_cmd(
 
 
 @issue_group.command(name="view")
-@click.argument("issue_id", type=int)
+@click.argument("issue_id", type=str)
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON")
-def view(issue_id: int, output_json: bool) -> None:
-    """View an issue."""
+def view(issue_id: str, output_json: bool) -> None:
+    """View an issue (accepts short or full hash)."""
     issue_storage = IssueStorage()
 
     issue = issue_storage.load(issue_id)
@@ -225,7 +230,7 @@ def _apply_issue_updates(
 
 
 @issue_group.command(name="edit")
-@click.argument("issue_id", type=int)
+@click.argument("issue_id", type=str)
 @click.option("--title", help="Update title")
 @click.option("--body", help="Update body")
 @click.option("--add-label", multiple=True, help="Add label")
@@ -234,7 +239,7 @@ def _apply_issue_updates(
 @click.option("--add-assignee", multiple=True, help="Add assignee")
 @click.option("--remove-assignee", multiple=True, help="Remove assignee")
 def edit(
-    issue_id: int,
+    issue_id: str,
     title: str | None,
     body: str | None,
     add_label: tuple[str],
@@ -243,7 +248,7 @@ def edit(
     add_assignee: tuple[str],
     remove_assignee: tuple[str],
 ) -> None:
-    """Edit an issue."""
+    """Edit an issue (accepts short or full hash)."""
     issue_storage = IssueStorage()
 
     issue = issue_storage.load(issue_id)
@@ -262,14 +267,16 @@ def edit(
 
     # Save
     issue_storage.save(issue)
-    console.print(f"[green]✓[/green] Updated issue #{issue_id}")
+
+    from tissue.utils.hash import short_hash
+    console.print(f"[green]✓[/green] Updated issue #{short_hash(issue.id)}")
 
 
 @issue_group.command(name="close")
-@click.argument("issue_id", type=int)
+@click.argument("issue_id", type=str)
 @click.option("--comment", help="Add closing comment")
-def close(issue_id: int, comment: str | None) -> None:
-    """Close an issue."""
+def close(issue_id: str, comment: str | None) -> None:
+    """Close an issue (accepts short or full hash)."""
     config_storage = ConfigStorage()
     config = config_storage.load()
     issue_storage = IssueStorage()
@@ -279,29 +286,31 @@ def close(issue_id: int, comment: str | None) -> None:
         console.print(f"[red]Error:[/red] Issue #{issue_id} not found")
         raise click.Abort()
 
+    from tissue.utils.hash import short_hash
+
     if issue.status == "closed":
-        console.print(f"[yellow]Warning:[/yellow] Issue #{issue_id} is already closed")
+        console.print(f"[yellow]Warning:[/yellow] Issue #{short_hash(issue.id)} is already closed")
         return
 
     # Add comment if provided
     if comment:
+        comment_id = Comment.generate_id(author=config.author, body=comment)
         new_comment = Comment(
-            id=config.get_next_comment_id(),
+            id=comment_id,
             author=config.author,
             body=comment,
         )
         issue.add_comment(new_comment)
-        config_storage.save(config)
 
     issue.close()
     issue_storage.save(issue)
-    console.print(f"[green]✓[/green] Closed issue #{issue_id}")
+    console.print(f"[green]✓[/green] Closed issue #{short_hash(issue.id)}")
 
 
 @issue_group.command(name="reopen")
-@click.argument("issue_id", type=int)
-def reopen(issue_id: int) -> None:
-    """Reopen a closed issue."""
+@click.argument("issue_id", type=str)
+def reopen(issue_id: str) -> None:
+    """Reopen a closed issue (accepts short or full hash)."""
     issue_storage = IssueStorage()
 
     issue = issue_storage.load(issue_id)
@@ -309,20 +318,22 @@ def reopen(issue_id: int) -> None:
         console.print(f"[red]Error:[/red] Issue #{issue_id} not found")
         raise click.Abort()
 
+    from tissue.utils.hash import short_hash
+
     if issue.status == "open":
-        console.print(f"[yellow]Warning:[/yellow] Issue #{issue_id} is already open")
+        console.print(f"[yellow]Warning:[/yellow] Issue #{short_hash(issue.id)} is already open")
         return
 
     issue.reopen()
     issue_storage.save(issue)
-    console.print(f"[green]✓[/green] Reopened issue #{issue_id}")
+    console.print(f"[green]✓[/green] Reopened issue #{short_hash(issue.id)}")
 
 
 @issue_group.command(name="comment")
-@click.argument("issue_id", type=int)
+@click.argument("issue_id", type=str)
 @click.option("--body", help="Comment text")
-def add_comment(issue_id: int, body: str | None) -> None:
-    """Add a comment to an issue."""
+def add_comment(issue_id: str, body: str | None) -> None:
+    """Add a comment to an issue (accepts short or full hash)."""
     config_storage = ConfigStorage()
     config = config_storage.load()
     issue_storage = IssueStorage()
@@ -340,8 +351,9 @@ def add_comment(issue_id: int, body: str | None) -> None:
             return
 
     # Create and add comment
+    comment_id = Comment.generate_id(author=config.author, body=body)
     comment = Comment(
-        id=config.get_next_comment_id(),
+        id=comment_id,
         author=config.author,
         body=body,
     )
@@ -349,5 +361,6 @@ def add_comment(issue_id: int, body: str | None) -> None:
 
     # Save
     issue_storage.save(issue)
-    config_storage.save(config)
-    console.print(f"[green]✓[/green] Added comment to issue #{issue_id}")
+
+    from tissue.utils.hash import short_hash
+    console.print(f"[green]✓[/green] Added comment to issue #{short_hash(issue.id)}")

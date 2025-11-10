@@ -4,6 +4,8 @@ from datetime import UTC, datetime
 
 from pydantic import BaseModel, Field
 
+from tissue.utils.hash import generate_content_hash
+
 
 def utc_now() -> datetime:
     """Get current UTC time with timezone info."""
@@ -13,7 +15,7 @@ def utc_now() -> datetime:
 class Comment(BaseModel):
     """A comment on an issue."""
 
-    id: int = Field(..., description="Unique comment ID")
+    id: str = Field(..., description="Unique comment ID (content hash)")
     author: str = Field(..., description="Comment author")
     body: str = Field(..., description="Comment text (markdown)")
     created_at: datetime = Field(default_factory=utc_now, description="Creation timestamp")
@@ -22,7 +24,7 @@ class Comment(BaseModel):
     model_config = {
         "json_schema_extra": {
             "example": {
-                "id": 1,
+                "id": "a1b2c3d4e5f6g7h8",
                 "author": "user@example.com",
                 "body": "This is a comment",
                 "created_at": "2025-01-01T00:00:00Z",
@@ -31,11 +33,26 @@ class Comment(BaseModel):
         }
     }
 
+    @staticmethod
+    def generate_id(author: str, body: str) -> str:
+        """Generate a content-based hash ID for a comment.
+
+        Args:
+            author: Comment author
+            body: Comment body text
+
+        Returns:
+            SHA256 hash of the comment content
+        """
+        # Use author, body, and current timestamp to ensure uniqueness
+        data = {"author": author, "body": body, "created_at": utc_now().isoformat()}
+        return generate_content_hash(data, exclude_fields={"id"})
+
 
 class Issue(BaseModel):
     """An issue in the tracking system."""
 
-    id: int = Field(..., description="Unique issue ID")
+    id: str = Field(..., description="Unique issue ID (content hash)")
     title: str = Field(..., min_length=1, description="Issue title")
     body: str = Field(default="", description="Issue description (markdown)")
     status: str = Field(default="open", pattern="^(open|closed)$", description="Issue status")
@@ -51,7 +68,7 @@ class Issue(BaseModel):
     model_config = {
         "json_schema_extra": {
             "example": {
-                "id": 1,
+                "id": "a1b2c3d4e5f6g7h8",
                 "title": "Fix authentication bug",
                 "body": "Users are unable to log in when...",
                 "status": "open",
@@ -107,3 +124,24 @@ class Issue(BaseModel):
         if assignee in self.assignees:
             self.assignees.remove(assignee)
             self.updated_at = utc_now()
+
+    @staticmethod
+    def generate_id(title: str, author: str, body: str = "") -> str:
+        """Generate a content-based hash ID for an issue.
+
+        Args:
+            title: Issue title
+            author: Issue author
+            body: Issue body text
+
+        Returns:
+            SHA256 hash of the issue content
+        """
+        # Use title, author, body, and current timestamp to ensure uniqueness
+        data = {
+            "title": title,
+            "author": author,
+            "body": body,
+            "created_at": utc_now().isoformat(),
+        }
+        return generate_content_hash(data, exclude_fields={"id"})

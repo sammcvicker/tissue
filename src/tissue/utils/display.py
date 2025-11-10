@@ -21,6 +21,9 @@ def create_issues_table(issues: list[Issue]) -> Table:
     Returns:
         Formatted Rich table
     """
+    # Import here to avoid circular import
+    from tissue.utils.hash import short_hash
+
     table = Table(title="Issues")
     table.add_column("ID", justify="right", style="cyan")
     table.add_column("Title", style="white")
@@ -40,7 +43,7 @@ def create_issues_table(issues: list[Issue]) -> Table:
         updated = relative_time(issue.updated_at)
 
         table.add_row(
-            str(issue.id),
+            short_hash(issue.id),
             issue.title,
             status,
             labels,
@@ -118,7 +121,11 @@ def display_issue_detail(issue: Issue) -> None:
     Args:
         issue: Issue to display
     """
-    console.print(f"\n[bold cyan]Issue #{issue.id}[/bold cyan]: {issue.title}")
+    # Import here to avoid circular import
+    from tissue.utils.hash import short_hash
+
+    console.print(f"\n[bold cyan]Issue #{short_hash(issue.id)}[/bold cyan]: {issue.title}")
+    console.print(f"[dim]ID: {issue.id}[/dim]")
     console.print(f"[dim]Created by {issue.author} {relative_time(issue.created_at)}[/dim]\n")
 
     # Status
