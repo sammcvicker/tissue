@@ -55,30 +55,34 @@ class TestConfigStorage:
 class TestIssueStorage:
     """Test IssueStorage."""
 
+    # Test hash IDs (64-character hex strings)
+    ISSUE_ID_1 = "a" * 64
+    ISSUE_ID_2 = "b" * 64
+
     def test_save_and_load(self, temp_tissue_dir):
         """Test saving and loading an issue."""
         storage = IssueStorage(temp_tissue_dir)
-        issue = Issue(id=1, title="Test Issue", author="test@example.com")
+        issue = Issue(id=self.ISSUE_ID_1, title="Test Issue", author="test@example.com")
 
         storage.save(issue)
-        loaded = storage.load(1)
+        loaded = storage.load(self.ISSUE_ID_1)
 
         assert loaded is not None
-        assert loaded.id == 1
+        assert loaded.id == self.ISSUE_ID_1
         assert loaded.title == "Test Issue"
 
     def test_load_nonexistent(self, temp_tissue_dir):
         """Test loading a non-existent issue."""
         storage = IssueStorage(temp_tissue_dir)
-        issue = storage.load(999)
+        issue = storage.load("nonexistent" + "0" * 54)  # 64-char hash that doesn't exist
         assert issue is None
 
     def test_list_all(self, temp_tissue_dir):
         """Test listing all issues."""
         storage = IssueStorage(temp_tissue_dir)
 
-        issue1 = Issue(id=1, title="Issue 1", author="test@example.com")
-        issue2 = Issue(id=2, title="Issue 2", author="test@example.com")
+        issue1 = Issue(id=self.ISSUE_ID_1, title="Issue 1", author="test@example.com")
+        issue2 = Issue(id=self.ISSUE_ID_2, title="Issue 2", author="test@example.com")
 
         storage.save(issue1)
         storage.save(issue2)
@@ -90,8 +94,8 @@ class TestIssueStorage:
         """Test filtering issues by status."""
         storage = IssueStorage(temp_tissue_dir)
 
-        issue1 = Issue(id=1, title="Open Issue", author="test@example.com", status="open")
-        issue2 = Issue(id=2, title="Closed Issue", author="test@example.com", status="closed")
+        issue1 = Issue(id=self.ISSUE_ID_1, title="Open Issue", author="test@example.com", status="open")
+        issue2 = Issue(id=self.ISSUE_ID_2, title="Closed Issue", author="test@example.com", status="closed")
 
         storage.save(issue1)
         storage.save(issue2)
@@ -104,8 +108,8 @@ class TestIssueStorage:
         """Test filtering issues by labels."""
         storage = IssueStorage(temp_tissue_dir)
 
-        issue1 = Issue(id=1, title="Bug Issue", author="test@example.com", labels=["bug"])
-        issue2 = Issue(id=2, title="Feature Issue", author="test@example.com", labels=["feature"])
+        issue1 = Issue(id=self.ISSUE_ID_1, title="Bug Issue", author="test@example.com", labels=["bug"])
+        issue2 = Issue(id=self.ISSUE_ID_2, title="Feature Issue", author="test@example.com", labels=["feature"])
 
         storage.save(issue1)
         storage.save(issue2)
@@ -117,13 +121,25 @@ class TestIssueStorage:
     def test_delete(self, temp_tissue_dir):
         """Test deleting an issue."""
         storage = IssueStorage(temp_tissue_dir)
-        issue = Issue(id=1, title="Test Issue", author="test@example.com")
+        issue = Issue(id=self.ISSUE_ID_1, title="Test Issue", author="test@example.com")
 
         storage.save(issue)
-        assert storage.exists(1)
+        assert storage.exists(self.ISSUE_ID_1)
 
-        storage.delete(1)
-        assert not storage.exists(1)
+        storage.delete(self.ISSUE_ID_1)
+        assert not storage.exists(self.ISSUE_ID_1)
+
+    def test_load_by_short_hash(self, temp_tissue_dir):
+        """Test loading an issue by short hash prefix."""
+        storage = IssueStorage(temp_tissue_dir)
+        issue = Issue(id=self.ISSUE_ID_1, title="Test Issue", author="test@example.com")
+
+        storage.save(issue)
+
+        # Should be able to load by short prefix
+        loaded = storage.load("aaaa")  # Short prefix
+        assert loaded is not None
+        assert loaded.id == self.ISSUE_ID_1
 
 
 class TestLabelStorage:
@@ -288,7 +304,7 @@ class TestAtomicWrites:
         """Test that storage classes use atomic writes (no .tmp files left)."""
         # Test IssueStorage
         issue_storage = IssueStorage(temp_tissue_dir)
-        issue = Issue(id=1, title="Test", author="test@example.com")
+        issue = Issue(id="a" * 64, title="Test", author="test@example.com")
         issue_storage.save(issue)
 
         # Test LabelStorage
@@ -359,39 +375,46 @@ class TestAtomicWrites:
 class TestErrorHandling:
     """Test error handling for corrupted or invalid files."""
 
+    # Test hash IDs
+    HASH_1 = "a" * 64
+    HASH_2 = "b" * 64
+    HASH_3 = "c" * 64
+    HASH_4 = "d" * 64
+    HASH_5 = "e" * 64
+
     def test_invalid_json_syntax(self, temp_tissue_dir):
         """Test handling of invalid JSON syntax."""
         issue_storage = IssueStorage(temp_tissue_dir)
-        issue_file = temp_tissue_dir / "issues" / "1.json"
+        issue_file = temp_tissue_dir / "issues" / f"{self.HASH_1}.json"
         issue_file.parent.mkdir(parents=True, exist_ok=True)
 
         # Write invalid JSON (missing closing brace)
         with open(issue_file, "w") as f:
-            f.write('{"id": 1, "title": "Test')
+            f.write('{"id": "' + self.HASH_1 + '", "title": "Test')
 
         # Should raise CorruptedFileError with helpful message
         with pytest.raises(CorruptedFileError) as exc_info:
-            issue_storage.load(1)
+            issue_storage.load(self.HASH_1)
 
         # Check error message contains helpful info
         error = exc_info.value
         assert "Invalid JSON syntax" in str(error)
-        assert "1.json" in str(error)
+        assert ".json" in str(error)
         assert "git checkout" in str(error)
         assert len(error.suggestions) > 0
 
     def test_truncated_json_file(self, temp_tissue_dir):
         """Test handling of truncated JSON file."""
         issue_storage = IssueStorage(temp_tissue_dir)
-        issue_file = temp_tissue_dir / "issues" / "2.json"
+        issue_file = temp_tissue_dir / "issues" / f"{self.HASH_2}.json"
         issue_file.parent.mkdir(parents=True, exist_ok=True)
 
         # Write truncated JSON (incomplete)
         with open(issue_file, "w") as f:
-            f.write('{"id": 2, "title": "Test Issue", "author": "test@example.com", "status":')
+            f.write('{"id": "' + self.HASH_2 + '", "title": "Test Issue", "author": "test@example.com", "status":')
 
         with pytest.raises(CorruptedFileError) as exc_info:
-            issue_storage.load(2)
+            issue_storage.load(self.HASH_2)
 
         error = exc_info.value
         assert "Invalid JSON syntax" in str(error)
@@ -400,14 +423,14 @@ class TestErrorHandling:
     def test_missing_required_field(self, temp_tissue_dir):
         """Test handling of JSON with missing required fields."""
         issue_storage = IssueStorage(temp_tissue_dir)
-        issue_file = temp_tissue_dir / "issues" / "3.json"
+        issue_file = temp_tissue_dir / "issues" / f"{self.HASH_3}.json"
         issue_file.parent.mkdir(parents=True, exist_ok=True)
 
         # Write JSON missing required field (title)
         with open(issue_file, "w") as f:
             json.dump(
                 {
-                    "id": 3,
+                    "id": self.HASH_3,
                     "author": "test@example.com",
                     "status": "open",
                     # Missing "title" field
@@ -416,45 +439,45 @@ class TestErrorHandling:
             )
 
         with pytest.raises(ValidationFailedError) as exc_info:
-            issue_storage.load(3)
+            issue_storage.load(self.HASH_3)
 
         error = exc_info.value
         assert "title" in str(error).lower()
-        assert "3.json" in str(error)
+        assert ".json" in str(error)
         assert len(error.suggestions) > 0
 
     def test_wrong_data_type(self, temp_tissue_dir):
         """Test handling of wrong data types."""
         issue_storage = IssueStorage(temp_tissue_dir)
-        issue_file = temp_tissue_dir / "issues" / "4.json"
+        issue_file = temp_tissue_dir / "issues" / f"{self.HASH_4}.json"
         issue_file.parent.mkdir(parents=True, exist_ok=True)
 
-        # Write JSON with wrong data type (id should be int, not string)
+        # Write JSON with wrong data type (status should be "open" or "closed")
         with open(issue_file, "w") as f:
             json.dump(
                 {
-                    "id": "not-a-number",  # Wrong type
+                    "id": self.HASH_4,
                     "title": "Test Issue",
                     "author": "test@example.com",
-                    "status": "open",
+                    "status": "invalid_status",  # Wrong value
                 },
                 f,
             )
 
         with pytest.raises(ValidationFailedError) as exc_info:
-            issue_storage.load(4)
+            issue_storage.load(self.HASH_4)
 
         error = exc_info.value
-        assert "4.json" in str(error)
+        assert ".json" in str(error)
         assert "git checkout" in str(error)
 
     def test_permission_denied(self, temp_tissue_dir):
         """Test handling of permission errors."""
         issue_storage = IssueStorage(temp_tissue_dir)
-        issue = Issue(id=5, title="Test Issue", author="test@example.com")
+        issue = Issue(id=self.HASH_5, title="Test Issue", author="test@example.com")
         issue_storage.save(issue)
 
-        issue_file = temp_tissue_dir / "issues" / "5.json"
+        issue_file = temp_tissue_dir / "issues" / f"{self.HASH_5}.json"
 
         # Make file unreadable (only on Unix-like systems)
         if os.name != "nt":  # Skip on Windows
@@ -462,11 +485,11 @@ class TestErrorHandling:
 
             try:
                 with pytest.raises(CorruptedFileError) as exc_info:
-                    issue_storage.load(5)
+                    issue_storage.load(self.HASH_5)
 
                 error = exc_info.value
                 assert "Permission denied" in str(error) or "Error reading file" in str(error)
-                assert "5.json" in str(error)
+                assert ".json" in str(error)
             finally:
                 # Restore permissions for cleanup
                 os.chmod(issue_file, 0o644)
@@ -518,30 +541,31 @@ class TestErrorHandling:
         issue_storage = IssueStorage(temp_tissue_dir)
 
         # Create one valid issue
-        valid_issue = Issue(id=1, title="Valid Issue", author="test@example.com")
+        valid_issue = Issue(id=self.HASH_1, title="Valid Issue", author="test@example.com")
         issue_storage.save(valid_issue)
 
         # Create a corrupted issue file
-        corrupted_file = temp_tissue_dir / "issues" / "2.json"
+        corrupted_file = temp_tissue_dir / "issues" / f"{self.HASH_2}.json"
         with open(corrupted_file, "w") as f:
             f.write('{"invalid json')
 
         # list_all should skip corrupted file and return valid issues
         issues = issue_storage.list_all()
         assert len(issues) == 1
-        assert issues[0].id == 1
+        assert issues[0].id == self.HASH_1
 
     def test_error_includes_file_path(self, temp_tissue_dir):
         """Test that errors include the problematic file path."""
+        hash_99 = "f" * 64
         issue_storage = IssueStorage(temp_tissue_dir)
-        issue_file = temp_tissue_dir / "issues" / "99.json"
+        issue_file = temp_tissue_dir / "issues" / f"{hash_99}.json"
         issue_file.parent.mkdir(parents=True, exist_ok=True)
 
         with open(issue_file, "w") as f:
             f.write("invalid json")
 
         with pytest.raises(CorruptedFileError) as exc_info:
-            issue_storage.load(99)
+            issue_storage.load(hash_99)
 
         error = exc_info.value
         assert error.file_path == issue_file
@@ -549,15 +573,16 @@ class TestErrorHandling:
 
     def test_error_includes_suggestions(self, temp_tissue_dir):
         """Test that errors include recovery suggestions."""
+        hash_100 = "0" * 64
         issue_storage = IssueStorage(temp_tissue_dir)
-        issue_file = temp_tissue_dir / "issues" / "100.json"
+        issue_file = temp_tissue_dir / "issues" / f"{hash_100}.json"
         issue_file.parent.mkdir(parents=True, exist_ok=True)
 
         with open(issue_file, "w") as f:
             f.write('{"incomplete": "json"')
 
         with pytest.raises(CorruptedFileError) as exc_info:
-            issue_storage.load(100)
+            issue_storage.load(hash_100)
 
         error = exc_info.value
         assert len(error.suggestions) >= 3

@@ -8,6 +8,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **BREAKING**: Hash-based issue IDs for conflict-free merging (#1)
+  - Issue IDs are now SHA256 hashes derived from content (title, author, body, timestamp)
+  - Comment IDs are also hash-based
+  - Use short hash prefixes (e.g., `a1b2c3d4`) instead of integer IDs in commands
+  - Tissue resolves unique short prefixes to full 64-character hashes
+  - Issue files are now named by their hash (e.g., `a1b2c3d4...64chars.json`)
+  - Config no longer tracks `next_issue_id` or `next_comment_id`
+- Migration tool for upgrading existing repositories (#1)
+  - `tissue migrate` command converts integer IDs to hash-based IDs
+  - Includes dry-run mode (`--dry-run`) to preview changes
+  - Creates automatic backup before migration
+  - Migrates all issues and their comments
+  - Updates config.json to remove ID counters
+- Hash utility functions (#1)
+  - `generate_content_hash()` for creating deterministic hashes from data
+  - `short_hash()` for getting display-friendly 8-character prefixes
+  - `find_by_short_hash()` for resolving short prefixes to full hashes
 - CI/CD workflows for automated testing and releases (#19)
   - GitHub Actions workflow for testing (runs on push/PR to main)
   - Tests run on Ubuntu, macOS, and Windows with Python 3.13
@@ -140,18 +157,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Project Status
 
-**Current Focus:** v0.2.0 - Hash-based IDs & Merge Safety
+**Current Focus:** v0.3.0 - Search & Discovery
 
-**Next Milestone:** v0.2.0 (Target: 2025-02-01)
-- Replace auto-incrementing IDs with content hashes
-- Improve merge conflict resolution
-- Fix critical path resolution bug
-- Add atomic file writes
+**Completed: v0.2.0** (Hash-based IDs & Merge Safety)
+- ✅ Replace auto-incrementing IDs with content hashes (#1)
+- ✅ Migration tool for existing repositories
+- ✅ Improve merge conflict resolution (#9)
+- ✅ Fix subdirectory path resolution (#20)
+- ✅ Add atomic file writes (#17)
+
+**Next Milestone:** v0.3.0
+- Full-text search across issues and comments (#2)
+- Issue dependencies (#11)
+- Configuration preferences (#14)
+- Bash/zsh completion scripts (#18)
 
 **Future Milestones:**
-- v0.3.0 (2025-03-15): Search & Discovery
-- v0.4.0 (2025-04-30): Templates & Bulk Operations
-- v1.0.0 (2025-06-30): Production Ready
+- v0.4.0: Templates & Bulk Operations
+- v1.0.0: Production Ready
 
 ---
 

@@ -1,5 +1,5 @@
 {
-  "id": 2,
+  "id": "fa393c5dc3ff6d7032661b8f3acbdf978cf30f39d03fa8e5eb60044664c3ddc8",
   "title": "Implement full-text search across issues and comments",
   "body": "**Feature:**\nAdd ability to search through all issue titles, bodies, and comments using text queries.\n\n**Requirements:**\n- Search command: `tissue search <query>`\n- Search across: titles, bodies, comments\n- Support basic operators: AND, OR, quoted phrases\n- Display results with context snippets\n- Performance: <200ms for repos with 1000+ issues\n\n**Technical Approach:**\n- Build in-memory search index on demand\n- Use simple tokenization and inverted index\n- Consider using `whoosh` or similar lightweight search library\n- Cache index between searches (invalidate on writes)\n\n**UX:**\n- Highlight matching terms in results\n- Show match context (50 chars before/after)\n- Sort by relevance (match score)",
   "status": "open",

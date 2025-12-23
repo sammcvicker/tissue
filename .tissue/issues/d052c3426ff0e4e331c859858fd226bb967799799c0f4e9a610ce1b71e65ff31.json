@@ -1,8 +1,8 @@
 {
-  "id": 1,
+  "id": "d052c3426ff0e4e331c859858fd226bb967799799c0f4e9a610ce1b71e65ff31",
   "title": "Replace auto-incrementing IDs with content-based hashes",
   "body": "**Problem:**\nAuto-incrementing issue IDs cause conflicts when multiple branches create issues independently. When merging branches, two issues can have the same ID.\n\n**Solution:**\nUse content-based hashes (SHA256 of issue data) as IDs instead of sequential numbers. This ensures:\n- Unique IDs across all branches\n- Conflict-free merging\n- Deterministic ID generation\n\n**Implementation:**\n- Replace `next_issue_id` counter with hash generation\n- Update all ID references to use string hashes instead of integers\n- Migrate existing repositories (provide migration tool)\n- Update display to show short hashes (first 8 chars) with full hash available\n\n**Breaking Change:**\nExisting .tissue directories will need migration.",
-  "status": "open",
+  "status": "closed",
   "author": "sammcvicker@protonmail.com",
   "assignees": [],
   "labels": [
@@ -11,22 +11,29 @@
   ],
   "milestone": "v0.2.0",
   "created_at": "2025-11-04T16:28:14.721913Z",
-  "updated_at": "2025-11-10T03:58:26.041510Z",
-  "closed_at": null,
+  "updated_at": "2025-12-23T08:36:49.329367Z",
+  "closed_at": "2025-12-23T08:36:49.329365Z",
   "comments": [
     {
-      "id": 17,
+      "id": "5fd68418ca4b387a8cc1545646fde6aebae6a69d4efc01760b528a8915fba44f",
       "author": "sammcvicker@protonmail.com",
       "body": "Started work in branch: feat/issue-1-hash-based-ids. Planning implementation approach.",
       "created_at": "2025-11-10T03:51:36.676463Z",
       "updated_at": "2025-11-10T03:51:36.676639Z"
     },
     {
-      "id": 18,
+      "id": "ff937be589dc7f16ef2d3c1995f0ca7fd4c65cf8b875aa323fad17c4f3094dec",
       "author": "sammcvicker@protonmail.com",
       "body": "Implementation progress update:\n\n## Completed\n- \u2705 Created hash generation utilities (SHA256-based IDs)\n- \u2705 Updated Issue and Comment models to use string IDs\n- \u2705 Added static methods for hash generation\n- \u2705 Updated IssueStorage to handle short hash resolution\n- \u2705 Updated all CLI commands to accept hash-based IDs\n- \u2705 Updated display utilities to show short hashes (8 chars)\n- \u2705 Removed ID counters from Config model\n- \u2705 Created migration tool (tissue migrate command)\n- \u2705 Fixed circular import issues\n\n## Remaining Work\n- [ ] Update all tests to work with hash-based IDs\n- [ ] Update README, PRD, and CHANGELOG documentation\n- [ ] Run migration on .tissue directory\n- [ ] Test full workflow end-to-end\n\n## Migration Tool\nThe `tissue migrate` command is ready and tested in dry-run mode. It will:\n- Convert all issue IDs from integers to SHA256 hashes\n- Convert all comment IDs to hash-based IDs\n- Remove next_issue_id and next_comment_id from config\n- Create automatic backup at .tissue.backup/\n\nReady to commit this progress and complete remaining work in next session.",
       "created_at": "2025-11-10T03:58:26.041328Z",
       "updated_at": "2025-11-10T03:58:26.041506Z"
+    },
+    {
+      "id": "139f9cfb5a4f288e2ef00f8123ef5130b6eae9a6f49d658647d108022f3153c4",
+      "author": "sammcvicker@protonmail.com",
+      "body": "Implemented hash-based IDs. All tests passing (68/68), mypy strict mode passing, ruff clean. Migration tool created and tested. Documentation updated. Ready for merge.",
+      "created_at": "2025-12-23T08:36:49.329348Z",
+      "updated_at": "2025-12-23T08:36:49.329349Z"
     }
   ]
 }

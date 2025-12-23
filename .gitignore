@@ -41,3 +41,4 @@ htmlcov/
 # Tissue test data (optional - remove if you want to commit test issues)
 # .tissue/
 .tissue.original_backup/
+.tissue.backup/

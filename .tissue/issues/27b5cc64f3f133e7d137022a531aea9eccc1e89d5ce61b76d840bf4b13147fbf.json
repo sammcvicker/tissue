@@ -1,5 +1,5 @@
 {
-  "id": 12,
+  "id": "27b5cc64f3f133e7d137022a531aea9eccc1e89d5ce61b76d840bf4b13147fbf",
   "title": "Add --json output flag to all list commands",
   "body": "**Feature:**\nSupport JSON output for all list commands to enable scripting and programmatic access.\n\n**Commands to Update:**\n- `tissue list --json`\n- `tissue label list --json`\n- `tissue milestone list --json`\n\n**Current:**\nCommands output rich formatted tables (great for humans, bad for scripts)\n\n**Proposed:**\nAdd `--json` flag to output raw JSON arrays:\n```bash\ntissue list --json | jq '.[] | select(.labels[] == \"bug\")'\n```\n\n**Output Format:**\n```json\n[\n  {\n    \"id\": 1,\n    \"title\": \"Fix login\",\n    \"status\": \"open\",\n    \"labels\": [\"bug\"],\n    \"created_at\": \"2025-01-01T00:00:00Z\"\n  }\n]\n```\n\n**Implementation:**\n- Already implemented for `tissue view --json`\n- Extend to list commands\n- Ensure consistent JSON schema\n- Document in README\n\n**Benefits:**\n- Shell scripting\n- CI/CD integration\n- External tool integration\n- Automated reporting",
   "status": "closed",
@@ -15,7 +15,7 @@
   "closed_at": "2025-11-07T22:36:22.693643Z",
   "comments": [
     {
-      "id": 6,
+      "id": "608bed334f98bf682166448dca17e99e8afcea22917b621ae0f08f48a001a8ae",
       "author": "sammcvicker@protonmail.com",
       "body": "Implemented in commit f191f3d. All list commands now support --json output for scripting: tissue list --json, tissue label list --json, tissue milestone list --json. Documented with examples in README.md.",
       "created_at": "2025-11-07T22:36:22.693250Z",

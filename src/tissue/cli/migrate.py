@@ -3,12 +3,13 @@
 import json
 import shutil
 from pathlib import Path
+from typing import Any
 
 import click
 from rich.console import Console
 from rich.prompt import Confirm
 
-from tissue.models.issue import Comment, Issue
+from tissue.models.issue import Issue
 from tissue.storage.base import JSONStorage
 from tissue.utils.hash import generate_content_hash, short_hash
 from tissue.utils.path import find_tissue_dir
@@ -16,7 +17,7 @@ from tissue.utils.path import find_tissue_dir
 console = Console()
 
 
-def _migrate_comment(comment_data: dict) -> dict:
+def _migrate_comment(comment_data: dict[str, Any]) -> dict[str, Any]:
     """Migrate a comment from int ID to hash ID.
 
     Args:
@@ -38,7 +39,7 @@ def _migrate_comment(comment_data: dict) -> dict:
     return {**comment_data, "id": new_id}
 
 
-def _migrate_issue(issue_path: Path) -> tuple[dict, str]:
+def _migrate_issue(issue_path: Path) -> tuple[dict[str, Any], str]:
     """Migrate an issue from int ID to hash ID.
 
     Args:
@@ -104,7 +105,7 @@ def migrate_to_hash_ids(dry_run: bool) -> None:
         console.print("[yellow]No issues to migrate[/yellow]")
         return
 
-    console.print(f"[bold]Migration Plan:[/bold]")
+    console.print("[bold]Migration Plan:[/bold]")
     console.print(f"Found {len(issue_files)} issue(s) to migrate\n")
 
     # Analyze migration
@@ -147,7 +148,7 @@ def migrate_to_hash_ids(dry_run: bool) -> None:
     # Create backup
     backup_dir = tissue_dir.parent / ".tissue.backup"
     if backup_dir.exists():
-        console.print(f"[yellow]Backup directory exists, removing...[/yellow]")
+        console.print("[yellow]Backup directory exists, removing...[/yellow]")
         shutil.rmtree(backup_dir)
 
     console.print(f"Creating backup at {backup_dir}...")
@@ -190,6 +191,6 @@ def migrate_to_hash_ids(dry_run: bool) -> None:
 
         console.print("[green]✓[/green] Updated config.json")
 
-    console.print(f"\n[green]✓[/green] Migration complete!")
+    console.print("\n[green]✓[/green] Migration complete!")
     console.print(f"Migrated {len(migration_plan)} issue(s) to hash-based IDs")
     console.print(f"Backup available at: {backup_dir}")

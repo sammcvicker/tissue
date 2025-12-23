@@ -2,97 +2,74 @@
 
 ## Immediate Priority (Start Here)
 
-### Quick Wins - Build Momentum
-1. ✅ **Issue #6: Reduce cyclomatic complexity** - COMPLETED
+### Completed Milestones
+1. ✅ **Issue #1: Hash-based IDs** - COMPLETED (v0.2.0)
+   - Replaced auto-incrementing IDs with SHA256 content hashes
+   - Issue and comment IDs are now 64-character hash strings
+   - Short hash prefixes (e.g., `a1b2c3d4`) work for all commands
+   - Migration tool (`tissue migrate`) for upgrading existing repositories
+   - All 68 tests updated and passing
+   - Documentation updated (README, CHANGELOG)
+   - .tissue/ directory migrated to hash-based IDs
+
+2. ✅ **Issue #6: Reduce cyclomatic complexity** - COMPLETED
    - Refactored complex edit functions
    - All functions now at complexity B or better
    - Average complexity improved from C (10.3) to A (2.7)
 
-2. ✅ **Issue #7: Add type coverage and mypy strict mode** - COMPLETED
+3. ✅ **Issue #7: Add type coverage and mypy strict mode** - COMPLETED
    - Added py.typed marker for PEP 561 compliance
    - Configured mypy with comprehensive strict mode settings
-   - Added return type annotations to all 34 CLI command functions
-   - Fixed type issues in ConfigStorage and CLI modules
-   - All 23 source files now pass mypy strict checks with zero errors
+   - All source files pass mypy strict checks with zero errors
 
-3. ✅ **Issue #9: Merge conflict resolution documentation** - COMPLETED
+4. ✅ **Issue #9: Merge conflict resolution documentation** - COMPLETED
    - Created comprehensive MERGE_CONFLICTS.md guide
-   - Covers 4 common conflict scenarios with step-by-step resolutions
-   - Added prevention strategies and best practices
-   - Updated README with git branch workflow section
-   - Provides stopgap guidance until hash-based IDs implemented
+   - Hash-based IDs now prevent most merge conflicts
 
-4. ✅ **Issue #5: Comprehensive CLI integration tests** - COMPLETED
-   - Added 17 end-to-end integration tests
-   - Tests cover complete CLI workflows (issue lifecycle, labels, milestones)
-   - Tests filtering, sorting, and JSON output
-   - Tests error handling for edge cases
-   - All 67 tests passing (50 unit + 17 integration)
+5. ✅ **Issue #5: Comprehensive CLI integration tests** - COMPLETED
+   - 68 tests passing (51 unit + 17 integration)
 
-5. ✅ **Issue #19: CI/CD workflow for automated testing** - COMPLETED
-   - Created GitHub Actions workflows for testing and releases
-   - Tests run on Ubuntu, macOS, Windows with Python 3.13
-   - Automated pytest with coverage reporting to Codecov
-   - Mypy, ruff, and radon checks in CI
-   - Release workflow publishes to PyPI on version tags
-   - Dependabot for weekly dependency updates
-   - Added CI badges to README
-   - Created comprehensive CONTRIBUTING.md guide
+6. ✅ **Issue #19: CI/CD workflow for automated testing** - COMPLETED
+   - GitHub Actions for testing and releases
+   - Dependabot for dependency updates
 
-## Current State (Last Updated: 2025-11-09)
-
-### ⚠️ Work in Progress
-**Issue #1: Hash-based IDs** - Implementation in progress on branch `feat/issue-1-hash-based-ids`
-- ✅ Core infrastructure complete (hash generation, models, storage, CLI)
-- ✅ Migration tool created and tested (dry-run successful)
-- ⚠️ Tests need updating to work with hash IDs
-- ⚠️ Documentation needs updating
-- ⚠️ Migration not yet run on .tissue/ directory
-
-**DO NOT merge this branch until:**
-1. All tests are updated and passing
-2. Documentation is updated
-3. Migration has been run successfully
-4. End-to-end testing is complete
-
-## Current State
+## Current State (Last Updated: 2025-12-23)
 
 ### What's Working
+- ✅ Hash-based IDs for conflict-free merging (#1)
+- ✅ Migration tool for upgrading existing repos
 - ✅ Basic issue CRUD operations
 - ✅ Label and milestone management
-- ✅ All commands work from subdirectories (fixed #20)
+- ✅ All commands work from subdirectories (#20)
 - ✅ Rich terminal output with colors
 - ✅ Editor integration for long-form input
 - ✅ Filtering and sorting
-- ✅ 20 issues created for roadmap
-- ✅ Comprehensive labels and milestones defined
-- ✅ Atomic file writes for data integrity (fixed #17)
-- ✅ Graceful error handling for corrupted JSON (fixed #16)
-- ✅ JSON output for all list commands (fixed #12)
-- ✅ Type safety with mypy strict mode (fixed #7)
-- ✅ Reduced cyclomatic complexity across codebase (fixed #6)
-- ✅ Comprehensive CLI integration tests (fixed #5)
-- ✅ CI/CD workflows for automated testing and releases (fixed #19)
+- ✅ Atomic file writes for data integrity (#17)
+- ✅ Graceful error handling for corrupted JSON (#16)
+- ✅ JSON output for all list commands (#12)
+- ✅ Type safety with mypy strict mode (#7)
+- ✅ Reduced cyclomatic complexity (#6)
+- ✅ Comprehensive CLI integration tests (#5)
+- ✅ CI/CD workflows (#19)
 - ✅ Development tooling with ruff, pytest-cov, and radon
-- ✅ Code quality at 76% coverage, mypy strict, ruff clean
+- ✅ 68 tests passing, mypy strict, ruff clean
 
 ### What's Broken
 - No critical bugs currently open!
 
-### What's Missing
-- ⬜ Hash-based IDs for merge safety (#1)
+### What's Missing (v0.3.0 target)
 - ⬜ Search functionality (#2)
 - ⬜ Bash/zsh completion scripts (#18)
+- ⬜ Issue dependencies (#11)
+- ⬜ Configuration preferences (#14)
 
 ## Milestone Status
 
-### v0.2.0 - Hash-based IDs & Merge Safety (Due: 2025-02-01)
-**Status:** In progress (1 open issue, 2 completed)
-- Issue #1: Replace auto-increment IDs (breaking change, large effort)
-- ✅ Issue #9: Merge conflict resolution documentation (COMPLETED)
-- ✅ Issue #20: Subdirectory path fix (COMPLETED)
-
-**Recommendation:** Plan #1 carefully as it's a breaking change requiring migration tooling.
+### v0.2.0 - Hash-based IDs & Merge Safety ✅ COMPLETED
+**Status:** Complete!
+- ✅ Issue #1: Replace auto-increment IDs with hash-based IDs
+- ✅ Issue #9: Merge conflict resolution documentation
+- ✅ Issue #20: Subdirectory path fix
 
 ### v0.3.0 - Search & Discovery (Due: 2025-03-15)
 **Status:** Not started (5 open issues)
@@ -221,18 +198,19 @@ The repository has:
 - CI/CD workflows for automated testing and releases
 - Clear roadmap through v1.0.0
 
-**Best starting point for next session:** Issue #1 (hash-based IDs)
-- Issue #1 is the only remaining issue for v0.2.0 milestone
-  - Breaking change requiring careful planning and migration tooling
-  - Should create detailed implementation plan first
-  - Consider creating sub-issues for: design, implementation, migration, testing
-  - Will resolve merge conflict issues once and for all
-- With CI/CD now in place, we have infrastructure to safely make breaking changes
+**Just completed:** Issue #1 (hash-based IDs)
+- Implemented SHA256 content hashes for all issue and comment IDs
+- Created migration tool (`tissue migrate`) for upgrading existing repos
+- Short hash prefixes work for all commands (e.g., `a1b2` instead of full 64-char hash)
+- All 68 tests updated and passing
+- Documentation updated (README, CHANGELOG)
+- .tissue/ directory migrated to hash-based IDs
+- v0.2.0 milestone is now COMPLETE!
 
-**Other good choices:**
-- Issue #15 (performance documentation) - good next step for v1.0.0
-- Issue #18 (bash/zsh completion) - good-first-issue for v0.3.0 milestone
+**Best starting points for next session:**
 - Issue #2 (full-text search) - major feature for v0.3.0
+- Issue #18 (bash/zsh completion) - good-first-issue for v0.3.0 milestone
+- Issue #15 (performance documentation) - good next step for v1.0.0
 - Issue #14 (configuration preferences) - enhances user experience
 
 ## Remember
@@ -244,4 +222,4 @@ The repository has:
 - Commit all .tissue/ changes after updating issues
 
 ---
-*Last updated: 2025-11-09 after completing issue #19*
+*Last updated: 2025-12-23 after completing issue #1 (hash-based IDs)*

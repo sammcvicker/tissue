@@ -5,7 +5,7 @@ from pathlib import Path
 
 from tissue.models.issue import Issue
 from tissue.storage.base import JSONStorage
-from tissue.utils.hash import find_by_short_hash, short_hash
+from tissue.utils.hash import find_by_short_hash
 from tissue.utils.path import find_tissue_dir
 
 
