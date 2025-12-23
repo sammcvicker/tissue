@@ -1,5 +1,5 @@
 {
-  "id": 6,
+  "id": "1b29517c99a57d2c2d70f00e95d1dc436da099a5bcccbd7b73456785a13ee9be",
   "title": "Reduce cyclomatic complexity in edit functions",
   "body": "**Finding:**\nCode complexity analysis shows several functions with high complexity:\n- `cli/issue.py:edit()` - Complexity C\n- `cli/label.py:edit_label()` - Complexity B  \n- `cli/milestone.py:edit_milestone()` - Complexity B\n- `storage/issue.py:filter_issues()` - Complexity C\n\n**Impact:**\nHigh complexity makes code harder to:\n- Test thoroughly\n- Maintain and modify\n- Understand for new contributors\n\n**Refactoring Ideas:**\n1. Extract validation logic into separate functions\n2. Use dataclass/dict for option updates instead of many conditionals\n3. Split complex filters into composable filter functions\n4. Consider using strategy pattern for different edit operations\n\n**Files to Refactor:**\n- src/tissue/cli/issue.py:143\n- src/tissue/cli/label.py:78\n- src/tissue/cli/milestone.py:95\n- src/tissue/storage/issue.py:77\n\n**Acceptance Criteria:**\n- All functions have complexity B or better\n- Tests still pass\n- No functionality changes",
   "status": "closed",
@@ -15,14 +15,14 @@
   "closed_at": "2025-11-07T22:42:08.931864Z",
   "comments": [
     {
-      "id": 7,
+      "id": "622a30c58cc895035af79ba1376791b420168505b933accbbc87a0fff20a827c",
       "author": "sammcvicker@protonmail.com",
       "body": "Started work in branch: refactor/issue-6-reduce-complexity",
       "created_at": "2025-11-07T22:38:14.524886Z",
       "updated_at": "2025-11-07T22:38:14.525046Z"
     },
     {
-      "id": 8,
+      "id": "941ab3b00e8668f55875cc05da1b12c1d8abe70aab345fe7cdfbcd362116bb88",
       "author": "sammcvicker@protonmail.com",
       "body": "Fixed in commit d10cc15. Refactored all complex functions to extract validation and update logic into separate helper functions. All functions now at complexity B or better. Average complexity improved from C (10.3) to A (2.7). All 50 tests passing with no functionality changes.",
       "created_at": "2025-11-07T22:42:08.931453Z",

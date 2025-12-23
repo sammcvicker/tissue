@@ -1,5 +1,5 @@
 {
-  "id": 9,
+  "id": "19836763e485e6ed11c57888734aed6cabecb5548291f1c6036e7bf02f167b11",
   "title": "Improve merge conflict resolution for issue files",
   "body": "**Problem:**\nWhen two branches modify the same issue, git merge creates conflicts in JSON files which are hard to resolve manually.\n\n**Current Workarounds:**\n1. Avoid concurrent edits to same issues (communication)\n2. Manual JSON merging (error-prone)\n3. Accept one side (data loss)\n\n**Proposed Solutions:**\n\n**Short-term (v0.2.0):**\n- Document best practices for avoiding conflicts\n- Create merge conflict resolution guide\n- Recommend branch-per-issue workflow\n- Add `tissue merge-tool` to help resolve conflicts interactively\n\n**Long-term (v0.3.0):**\n- Custom git merge driver for .tissue/issues/*.json\n- Three-way merge logic that understands issue structure\n- Automatic resolution of non-conflicting changes (e.g., different comments added)\n\n**Merge Driver Example:**\n```.gitattributes\n.tissue/issues/*.json merge=tissue\n```\n\n```.git/config\n[merge \"tissue\"]\n    name = Tissue issue merge driver\n    driver = tissue merge-driver %O %A %B %P\n```\n\n**Documentation Needs:**\n- Merge conflict resolution guide\n- Branch workflow recommendations\n- Example scenarios and solutions",
   "status": "closed",
@@ -15,14 +15,14 @@
   "closed_at": "2025-11-07T22:57:50.500637Z",
   "comments": [
     {
-      "id": 11,
+      "id": "d26d34d90238d174898c52524f1808ddc6d405c78232a9aea56742f8a2dd96c6",
       "author": "sammcvicker@protonmail.com",
       "body": "Started work in branch: docs/issue-9-merge-conflict-guide",
       "created_at": "2025-11-07T22:55:29.977364Z",
       "updated_at": "2025-11-07T22:55:29.977526Z"
     },
     {
-      "id": 12,
+      "id": "f28ac915169c321a1af09f4001306c0387941e223a1f2c6dd5ff5c47fe3b4213",
       "author": "sammcvicker@protonmail.com",
       "body": "Completed in merge commit 8fb5502. Created comprehensive MERGE_CONFLICTS.md guide covering common conflict scenarios, resolution strategies, prevention best practices, and emergency recovery. Updated README with git branch workflow section and quick reference. All documentation tested and committed.",
       "created_at": "2025-11-07T22:57:50.500230Z",

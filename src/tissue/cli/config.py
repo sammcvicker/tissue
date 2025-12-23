@@ -25,9 +25,7 @@ def get_config(key: str) -> None:
         console.print(f"{key} = {value}")
     except AttributeError:
         console.print(f"[red]Error:[/red] Unknown configuration key '{key}'")
-        console.print(
-            "\n[dim]Available keys: author, tissue_dir, next_issue_id, next_comment_id[/dim]"
-        )
+        console.print("\n[dim]Available keys: author, tissue_dir[/dim]")
         raise click.Abort() from None
 
 
@@ -62,5 +60,3 @@ def list_config() -> None:
     console.print("[bold]Configuration:[/bold]\n")
     console.print(f"  author: {config.author}")
     console.print(f"  tissue_dir: {config.tissue_dir}")
-    console.print(f"  next_issue_id: {config.next_issue_id}")
-    console.print(f"  next_comment_id: {config.next_comment_id}")

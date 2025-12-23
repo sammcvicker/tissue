@@ -1,5 +1,5 @@
 {
-  "id": 11,
+  "id": "2bf0f693c66f89f6c303f5a0af34b2f1980540f567c4989b2f8bfb88b2edf60b",
   "title": "Add issue dependencies and blocking relationships",
   "body": "**Feature:**\nTrack dependencies between issues (\"blocks\" and \"blocked by\" relationships).\n\n**Use Cases:**\n- Issue #5 blocks issue #3 (can't work on #3 until #5 is done)\n- Feature requires infrastructure work first\n- Visualize project dependencies\n- Prevent closing issues with open blockers\n\n**Data Model:**\n```json\n{\n  \"id\": 3,\n  \"title\": \"Add user profiles\",\n  \"blocked_by\": [5, 7],\n  \"blocks\": []\n}\n```\n\n**Commands:**\n```bash\n# Add dependency\ntissue edit 3 --blocked-by 5\ntissue edit 5 --blocks 3  # reciprocal\n\n# View dependencies\ntissue view 3  # Shows blocking issues\ntissue depends 3  # Dependency tree\n\n# List blocked issues\ntissue list --blocked\n```\n\n**Display:**\n- Show blocking status in `tissue list`\n- Warn when closing issues that block others\n- Show dependency graph in `tissue view`\n\n**Validation:**\n- Prevent circular dependencies\n- Update reciprocal relationships automatically\n- Warn about dangling references (deleted issues)\n\n**Advanced:**\n- `tissue graph` - ASCII dependency graph\n- Critical path calculation\n- Export to graphviz/mermaid",
   "status": "open",

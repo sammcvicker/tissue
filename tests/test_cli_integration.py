@@ -2,10 +2,34 @@
 
 import json
 import os
+import re
 from contextlib import contextmanager
 from pathlib import Path
 
 from tissue.cli.main import cli
+
+
+def extract_short_hash(output: str) -> str | None:
+    """Extract short hash from CLI output like 'Created issue #a1b2c3d4'."""
+    match = re.search(r"#([a-f0-9]{8})", output)
+    return match.group(1) if match else None
+
+
+def find_issue_file(tissue_dir: Path) -> Path | None:
+    """Find the first issue file in the issues directory."""
+    issues_dir = tissue_dir / "issues"
+    if not issues_dir.exists():
+        return None
+    issue_files = list(issues_dir.glob("*.json"))
+    return issue_files[0] if issue_files else None
+
+
+def find_all_issue_files(tissue_dir: Path) -> list[Path]:
+    """Find all issue files in the issues directory."""
+    issues_dir = tissue_dir / "issues"
+    if not issues_dir.exists():
+        return []
+    return list(issues_dir.glob("*.json"))
 
 
 @contextmanager
@@ -79,10 +103,15 @@ class TestIssueLifecycle:
             )
 
             assert result.exit_code == 0, f"Create failed: {result.output}"
-            assert "Created issue #1" in result.output
+            assert "Created issue #" in result.output
 
-            # Verify issue file exists
-            issue_file = root / ".tissue" / "issues" / "1.json"
+            # Extract the short hash from output
+            short_hash = extract_short_hash(result.output)
+            assert short_hash is not None, "Could not extract short hash from output"
+
+            # Verify issue file exists (hash-based filename)
+            issue_file = find_issue_file(root / ".tissue")
+            assert issue_file is not None, "Issue file not created"
             assert issue_file.exists()
 
             # Verify issue contents
@@ -90,6 +119,7 @@ class TestIssueLifecycle:
             assert issue_data["title"] == "Test Issue"
             assert issue_data["body"] == "This is a test issue"
             assert issue_data["status"] == "open"
+            assert issue_data["id"].startswith(short_hash)
 
     def test_list_issues(self, cli_runner):
         """Test listing issues."""
@@ -109,13 +139,17 @@ class TestIssueLifecycle:
         """Test viewing issue details."""
         with in_temp_tissue_repo(cli_runner):
             # Create an issue
-            cli_runner.invoke(
+            create_result = cli_runner.invoke(
                 cli,
                 ["create", "--title", "Test Issue", "--body", "Detailed description"],
             )
 
-            # View the issue
-            result = cli_runner.invoke(cli, ["view", "1"])
+            # Extract short hash for viewing
+            short_hash = extract_short_hash(create_result.output)
+            assert short_hash is not None
+
+            # View the issue using short hash
+            result = cli_runner.invoke(cli, ["view", short_hash])
 
             assert result.exit_code == 0, f"View failed: {result.output}"
             assert "Test Issue" in result.output
@@ -125,21 +159,24 @@ class TestIssueLifecycle:
         """Test editing issue title and body."""
         with in_temp_tissue_repo(cli_runner) as root:
             # Create an issue
-            cli_runner.invoke(cli, ["create", "--title", "Old Title"])
+            create_result = cli_runner.invoke(cli, ["create", "--title", "Old Title"])
+            short_hash = extract_short_hash(create_result.output)
+            assert short_hash is not None
 
             # Edit the title
-            result = cli_runner.invoke(cli, ["edit", "1", "--title", "New Title"])
+            result = cli_runner.invoke(cli, ["edit", short_hash, "--title", "New Title"])
 
             assert result.exit_code == 0, f"Edit failed: {result.output}"
-            assert "Updated issue #1" in result.output
+            assert "Updated issue #" in result.output
 
             # Verify the change
-            issue_file = root / ".tissue" / "issues" / "1.json"
+            issue_file = find_issue_file(root / ".tissue")
+            assert issue_file is not None
             issue_data = json.loads(issue_file.read_text())
             assert issue_data["title"] == "New Title"
 
             # Edit the body
-            result = cli_runner.invoke(cli, ["edit", "1", "--body", "New body content"])
+            result = cli_runner.invoke(cli, ["edit", short_hash, "--body", "New body content"])
 
             assert result.exit_code == 0, f"Edit failed: {result.output}"
 
@@ -151,24 +188,27 @@ class TestIssueLifecycle:
         """Test closing and reopening an issue."""
         with in_temp_tissue_repo(cli_runner) as root:
             # Create an issue
-            cli_runner.invoke(cli, ["create", "--title", "Test Issue"])
+            create_result = cli_runner.invoke(cli, ["create", "--title", "Test Issue"])
+            short_hash = extract_short_hash(create_result.output)
+            assert short_hash is not None
 
             # Close the issue
-            result = cli_runner.invoke(cli, ["close", "1"])
+            result = cli_runner.invoke(cli, ["close", short_hash])
 
             assert result.exit_code == 0, f"Close failed: {result.output}"
-            assert "Closed issue #1" in result.output
+            assert "Closed issue #" in result.output
 
             # Verify status
-            issue_file = root / ".tissue" / "issues" / "1.json"
+            issue_file = find_issue_file(root / ".tissue")
+            assert issue_file is not None
             issue_data = json.loads(issue_file.read_text())
             assert issue_data["status"] == "closed"
 
             # Reopen the issue
-            result = cli_runner.invoke(cli, ["reopen", "1"])
+            result = cli_runner.invoke(cli, ["reopen", short_hash])
 
             assert result.exit_code == 0, f"Reopen failed: {result.output}"
-            assert "Reopened issue #1" in result.output
+            assert "Reopened issue #" in result.output
 
             # Verify status
             issue_data = json.loads(issue_file.read_text())
@@ -178,16 +218,19 @@ class TestIssueLifecycle:
         """Test adding a comment to an issue."""
         with in_temp_tissue_repo(cli_runner) as root:
             # Create an issue
-            cli_runner.invoke(cli, ["create", "--title", "Test Issue"])
+            create_result = cli_runner.invoke(cli, ["create", "--title", "Test Issue"])
+            short_hash = extract_short_hash(create_result.output)
+            assert short_hash is not None
 
             # Add a comment
-            result = cli_runner.invoke(cli, ["comment", "1", "--body", "This is a comment"])
+            result = cli_runner.invoke(cli, ["comment", short_hash, "--body", "This is a comment"])
 
             assert result.exit_code == 0, f"Comment failed: {result.output}"
-            assert "Added comment to issue #1" in result.output
+            assert "Added comment to issue #" in result.output
 
             # Verify comment was added
-            issue_file = root / ".tissue" / "issues" / "1.json"
+            issue_file = find_issue_file(root / ".tissue")
+            assert issue_file is not None
             issue_data = json.loads(issue_file.read_text())
             assert len(issue_data["comments"]) == 1
             assert issue_data["comments"][0]["body"] == "This is a comment"
@@ -219,15 +262,18 @@ class TestLabelManagement:
         with in_temp_tissue_repo(cli_runner) as root:
             # Create label and issue
             cli_runner.invoke(cli, ["label", "create", "bug"])
-            cli_runner.invoke(cli, ["create", "--title", "Test Issue"])
+            create_result = cli_runner.invoke(cli, ["create", "--title", "Test Issue"])
+            short_hash = extract_short_hash(create_result.output)
+            assert short_hash is not None
 
             # Add label to issue
-            result = cli_runner.invoke(cli, ["edit", "1", "--add-label", "bug"])
+            result = cli_runner.invoke(cli, ["edit", short_hash, "--add-label", "bug"])
 
             assert result.exit_code == 0, f"Add label failed: {result.output}"
 
             # Verify label was added
-            issue_file = root / ".tissue" / "issues" / "1.json"
+            issue_file = find_issue_file(root / ".tissue")
+            assert issue_file is not None
             issue_data = json.loads(issue_file.read_text())
             assert "bug" in issue_data["labels"]
 
@@ -273,15 +319,18 @@ class TestMilestoneManagement:
         with in_temp_tissue_repo(cli_runner) as root:
             # Create milestone and issue
             cli_runner.invoke(cli, ["milestone", "create", "v1.0.0"])
-            cli_runner.invoke(cli, ["create", "--title", "Test Issue"])
+            create_result = cli_runner.invoke(cli, ["create", "--title", "Test Issue"])
+            short_hash = extract_short_hash(create_result.output)
+            assert short_hash is not None
 
             # Add milestone to issue
-            result = cli_runner.invoke(cli, ["edit", "1", "--milestone", "v1.0.0"])
+            result = cli_runner.invoke(cli, ["edit", short_hash, "--milestone", "v1.0.0"])
 
             assert result.exit_code == 0, f"Add milestone failed: {result.output}"
 
             # Verify milestone was added
-            issue_file = root / ".tissue" / "issues" / "1.json"
+            issue_file = find_issue_file(root / ".tissue")
+            assert issue_file is not None
             issue_data = json.loads(issue_file.read_text())
             assert issue_data["milestone"] == "v1.0.0"
 
@@ -294,8 +343,10 @@ class TestFilteringAndSorting:
         with in_temp_tissue_repo(cli_runner):
             # Create open and closed issues
             cli_runner.invoke(cli, ["create", "--title", "Open Issue"])
-            cli_runner.invoke(cli, ["create", "--title", "Closed Issue"])
-            cli_runner.invoke(cli, ["close", "2"])
+            create_result = cli_runner.invoke(cli, ["create", "--title", "Closed Issue"])
+            short_hash = extract_short_hash(create_result.output)
+            assert short_hash is not None
+            cli_runner.invoke(cli, ["close", short_hash])
 
             # Filter for open issues
             result = cli_runner.invoke(cli, ["list", "--status", "open"])
@@ -328,7 +379,8 @@ class TestErrorHandling:
     def test_view_nonexistent_issue(self, cli_runner):
         """Test viewing a non-existent issue."""
         with in_temp_tissue_repo(cli_runner):
-            result = cli_runner.invoke(cli, ["view", "999"])
+            # Use a hash-like ID that doesn't exist
+            result = cli_runner.invoke(cli, ["view", "deadbeef"])
 
             assert result.exit_code != 0
             assert "not found" in result.output.lower()

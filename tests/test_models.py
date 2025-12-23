@@ -11,13 +11,18 @@ from tissue.models.label import Label
 from tissue.models.milestone import Milestone
 
 
+# Example hash IDs for testing (64-character SHA256 hashes)
+TEST_ISSUE_ID = "a" * 64  # Simplified test hash
+TEST_COMMENT_ID = "b" * 64  # Simplified test hash
+
+
 class TestComment:
     """Test Comment model."""
 
     def test_create_comment(self):
         """Test creating a valid comment."""
-        comment = Comment(id=1, author="test@example.com", body="Test comment")
-        assert comment.id == 1
+        comment = Comment(id=TEST_COMMENT_ID, author="test@example.com", body="Test comment")
+        assert comment.id == TEST_COMMENT_ID
         assert comment.author == "test@example.com"
         assert comment.body == "Test comment"
         assert isinstance(comment.created_at, datetime)
@@ -26,7 +31,13 @@ class TestComment:
     def test_comment_requires_fields(self):
         """Test that required fields are enforced."""
         with pytest.raises(ValidationError):
-            Comment(id=1, author="test@example.com")  # Missing body
+            Comment(id=TEST_COMMENT_ID, author="test@example.com")  # Missing body
+
+    def test_generate_comment_id(self):
+        """Test comment ID generation."""
+        comment_id = Comment.generate_id(author="test@example.com", body="Test comment")
+        assert isinstance(comment_id, str)
+        assert len(comment_id) == 64  # SHA256 hex digest
 
 
 class TestIssue:
@@ -34,8 +45,8 @@ class TestIssue:
 
     def test_create_issue(self):
         """Test creating a valid issue."""
-        issue = Issue(id=1, title="Test Issue", author="test@example.com")
-        assert issue.id == 1
+        issue = Issue(id=TEST_ISSUE_ID, title="Test Issue", author="test@example.com")
+        assert issue.id == TEST_ISSUE_ID
         assert issue.title == "Test Issue"
         assert issue.author == "test@example.com"
         assert issue.status == "open"
@@ -48,11 +59,11 @@ class TestIssue:
     def test_issue_requires_title(self):
         """Test that title is required."""
         with pytest.raises(ValidationError):
-            Issue(id=1, author="test@example.com", title="")
+            Issue(id=TEST_ISSUE_ID, author="test@example.com", title="")
 
     def test_close_issue(self):
         """Test closing an issue."""
-        issue = Issue(id=1, title="Test", author="test@example.com")
+        issue = Issue(id=TEST_ISSUE_ID, title="Test", author="test@example.com")
         assert issue.status == "open"
         assert issue.closed_at is None
 
@@ -62,7 +73,7 @@ class TestIssue:
 
     def test_reopen_issue(self):
         """Test reopening a closed issue."""
-        issue = Issue(id=1, title="Test", author="test@example.com")
+        issue = Issue(id=TEST_ISSUE_ID, title="Test", author="test@example.com")
         issue.close()
         assert issue.status == "closed"
 
@@ -72,7 +83,7 @@ class TestIssue:
 
     def test_add_label(self):
         """Test adding labels to an issue."""
-        issue = Issue(id=1, title="Test", author="test@example.com")
+        issue = Issue(id=TEST_ISSUE_ID, title="Test", author="test@example.com")
         issue.add_label("bug")
         assert "bug" in issue.labels
 
@@ -82,24 +93,30 @@ class TestIssue:
 
     def test_remove_label(self):
         """Test removing labels from an issue."""
-        issue = Issue(id=1, title="Test", author="test@example.com", labels=["bug", "feature"])
+        issue = Issue(id=TEST_ISSUE_ID, title="Test", author="test@example.com", labels=["bug", "feature"])
         issue.remove_label("bug")
         assert "bug" not in issue.labels
         assert "feature" in issue.labels
 
     def test_add_assignee(self):
         """Test adding assignees to an issue."""
-        issue = Issue(id=1, title="Test", author="test@example.com")
+        issue = Issue(id=TEST_ISSUE_ID, title="Test", author="test@example.com")
         issue.add_assignee("dev@example.com")
         assert "dev@example.com" in issue.assignees
 
     def test_add_comment(self):
         """Test adding comments to an issue."""
-        issue = Issue(id=1, title="Test", author="test@example.com")
-        comment = Comment(id=1, author="commenter@example.com", body="Nice work!")
+        issue = Issue(id=TEST_ISSUE_ID, title="Test", author="test@example.com")
+        comment = Comment(id=TEST_COMMENT_ID, author="commenter@example.com", body="Nice work!")
         issue.add_comment(comment)
         assert len(issue.comments) == 1
         assert issue.comments[0].body == "Nice work!"
+
+    def test_generate_issue_id(self):
+        """Test issue ID generation."""
+        issue_id = Issue.generate_id(title="Test Issue", author="test@example.com", body="Description")
+        assert isinstance(issue_id, str)
+        assert len(issue_id) == 64  # SHA256 hex digest
 
 
 class TestLabel:
@@ -153,23 +170,4 @@ class TestConfig:
         """Test creating a valid config."""
         config = Config(author="test@example.com")
         assert config.author == "test@example.com"
-        assert config.next_issue_id == 1
-        assert config.next_comment_id == 1
-
-    def test_get_next_issue_id(self):
-        """Test issue ID generation."""
-        config = Config(author="test@example.com")
-        id1 = config.get_next_issue_id()
-        id2 = config.get_next_issue_id()
-        assert id1 == 1
-        assert id2 == 2
-        assert config.next_issue_id == 3
-
-    def test_get_next_comment_id(self):
-        """Test comment ID generation."""
-        config = Config(author="test@example.com")
-        id1 = config.get_next_comment_id()
-        id2 = config.get_next_comment_id()
-        assert id1 == 1
-        assert id2 == 2
-        assert config.next_comment_id == 3
+        # Config no longer tracks next_issue_id/next_comment_id - IDs are hash-based

@@ -1,5 +1,5 @@
 {
-  "id": 17,
+  "id": "d5938eddf6c553eaf008328c1bf2770a150a33a4dd3669db82c2adced6668579",
   "title": "Add atomic file writes to prevent corruption",
   "body": "**Problem:**\nCurrent JSON writes directly overwrite files. If write is interrupted (crash, ctrl+c, disk full), files can be corrupted or truncated.\n\n**Solution:**\nImplement atomic writes using write-then-rename pattern:\n\n```python\n# Write to temporary file\nwith open('.tissue/issues/123.json.tmp', 'w') as f:\n    json.dump(data, f)\n    f.flush()\n    os.fsync(f.fileno())  # Ensure on disk\n\n# Atomic rename\nos.rename('.tissue/issues/123.json.tmp', '.tissue/issues/123.json')\n```\n\n**Benefits:**\n- No partial writes\n- Data integrity guaranteed\n- Safe concurrent reads\n- Works across platforms\n\n**Implementation:**\n- Add atomic write utility function\n- Use in all storage classes\n- Clean up .tmp files on init (if any)\n- Add proper error handling\n\n**Testing:**\n- Simulate interruptions during write\n- Verify no corrupted files\n- Test on multiple platforms\n- Test with concurrent operations\n\n**Files to Modify:**\n- src/tissue/storage/base.py (add atomic write helper)\n- src/tissue/storage/issue.py\n- src/tissue/storage/label.py\n- src/tissue/storage/milestone.py\n- src/tissue/storage/config.py\n\n**Cross-platform Considerations:**\n- Windows: rename may fail if file open\n- Handle permission errors\n- Cleanup temp files on error",
   "status": "closed",
@@ -15,14 +15,14 @@
   "closed_at": "2025-11-07T22:25:57.826144Z",
   "comments": [
     {
-      "id": 2,
+      "id": "9c317c248327d07c051cc58862bb6718dd65083e9dee023f30587991e0eee287",
       "author": "sammcvicker@protonmail.com",
       "body": "Started work in branch: fix/issue-17-atomic-writes",
       "created_at": "2025-11-07T22:22:41.208353Z",
       "updated_at": "2025-11-07T22:22:41.208544Z"
     },
     {
-      "id": 3,
+      "id": "74179304170d5446643ee4f6e9cab672e6ffdb1770069521163220de86ee142d",
       "author": "sammcvicker@protonmail.com",
       "body": "Fixed in commit 2ff9445. Implemented atomic file writes using write-then-rename pattern with fsync. All storage operations now use atomic writes to prevent data corruption from interrupted writes. Added comprehensive tests covering atomic write behavior, error handling, and temp file cleanup. All 40 tests passing.",
       "created_at": "2025-11-07T22:25:57.825718Z",

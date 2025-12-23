@@ -5,6 +5,7 @@ from pathlib import Path
 
 from tissue.models.issue import Issue
 from tissue.storage.base import JSONStorage
+from tissue.utils.hash import find_by_short_hash
 from tissue.utils.path import find_tissue_dir
 
 
@@ -86,17 +87,55 @@ class IssueStorage:
         self.tissue_dir = tissue_dir
         self.issues_dir = tissue_dir / "issues"
 
-    def _get_issue_path(self, issue_id: int) -> Path:
+    def _get_issue_path(self, issue_id: str) -> Path:
         """Get the file path for an issue."""
         return self.issues_dir / f"{issue_id}.json"
 
-    def exists(self, issue_id: int) -> bool:
-        """Check if an issue exists."""
-        return self._get_issue_path(issue_id).exists()
+    def _resolve_issue_id(self, issue_id: str) -> str | None:
+        """Resolve a short or full issue ID to a full ID.
 
-    def load(self, issue_id: int) -> Issue | None:
-        """Load an issue by ID."""
-        storage = JSONStorage(self._get_issue_path(issue_id), Issue)
+        Args:
+            issue_id: Short or full issue ID
+
+        Returns:
+            Full issue ID if found, None otherwise
+        """
+        # If it's already a full hash (64 chars), return it
+        if len(issue_id) == 64 and self._get_issue_path(issue_id).exists():
+            return issue_id
+
+        # Try to find by short hash
+        all_issue_files = list(self.issues_dir.glob("*.json"))
+        available_hashes = [f.stem for f in all_issue_files]
+        return find_by_short_hash(issue_id, available_hashes)
+
+    def exists(self, issue_id: str) -> bool:
+        """Check if an issue exists.
+
+        Args:
+            issue_id: Short or full issue ID
+
+        Returns:
+            True if issue exists, False otherwise
+        """
+        resolved_id = self._resolve_issue_id(issue_id)
+        if resolved_id is None:
+            return False
+        return self._get_issue_path(resolved_id).exists()
+
+    def load(self, issue_id: str) -> Issue | None:
+        """Load an issue by ID (short or full hash).
+
+        Args:
+            issue_id: Short or full issue ID
+
+        Returns:
+            Issue object if found, None otherwise
+        """
+        resolved_id = self._resolve_issue_id(issue_id)
+        if resolved_id is None:
+            return None
+        storage = JSONStorage(self._get_issue_path(resolved_id), Issue)
         return storage.load()
 
     def save(self, issue: Issue) -> None:
@@ -104,13 +143,20 @@ class IssueStorage:
         storage = JSONStorage(self._get_issue_path(issue.id), Issue)
         storage.save(issue)
 
-    def delete(self, issue_id: int) -> bool:
+    def delete(self, issue_id: str) -> bool:
         """Delete an issue.
+
+        Args:
+            issue_id: Short or full issue ID
 
         Returns:
             True if deleted, False if not found
         """
-        issue_path = self._get_issue_path(issue_id)
+        resolved_id = self._resolve_issue_id(issue_id)
+        if resolved_id is None:
+            return False
+
+        issue_path = self._get_issue_path(resolved_id)
         if issue_path.exists():
             issue_path.unlink()
             return True
@@ -124,11 +170,11 @@ class IssueStorage:
         issues = []
         for issue_file in self.issues_dir.glob("*.json"):
             try:
-                issue_id = int(issue_file.stem)
+                issue_id = issue_file.stem
                 issue = self.load(issue_id)
                 if issue:
                     issues.append(issue)
-            except (ValueError, Exception):
+            except Exception:
                 # Skip invalid files
                 continue
 

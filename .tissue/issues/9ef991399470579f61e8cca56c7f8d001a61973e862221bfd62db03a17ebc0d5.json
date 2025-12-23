@@ -1,5 +1,5 @@
 {
-  "id": 13,
+  "id": "9ef991399470579f61e8cca56c7f8d001a61973e862221bfd62db03a17ebc0d5",
   "title": "Add import command for migrating from other systems",
   "body": "**Feature:**\nImport issues from other issue tracking systems.\n\n**Supported Sources:**\n1. **GitHub Issues** (via API or export)\n2. **GitLab Issues** (via API or export)\n3. **Tissue JSON** (for repo migration)\n4. **CSV** (generic import)\n5. **Linear** (via API)\n\n**Command:**\n```bash\n# From GitHub repo\ntissue import github --repo owner/repo --token $GITHUB_TOKEN\n\n# From JSON file\ntissue import json issues.json\n\n# From CSV\ntissue import csv issues.csv --mapping config.json\n```\n\n**Mapping:**\nMap external fields to tissue fields:\n```json\n{\n  \"id_field\": \"number\",\n  \"title_field\": \"title\",\n  \"body_field\": \"body\",\n  \"status_mapping\": {\n    \"open\": \"open\",\n    \"closed\": \"closed\"\n  },\n  \"label_mapping\": {\n    \"bug\": \"bug\",\n    \"enhancement\": \"enhancement\"\n  }\n}\n```\n\n**Considerations:**\n- ID collision handling (import uses hashes if implemented)\n- Preserve timestamps and authors\n- Import comments\n- Import attachments (if supported)\n- Dry-run mode\n- Progress indicator for large imports\n\n**Use Cases:**\n- Migrating from GitHub to local tissue\n- Importing archived issues\n- Consolidating multiple repos",
   "status": "open",

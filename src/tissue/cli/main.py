@@ -9,6 +9,7 @@ from rich.console import Console
 from tissue.cli.config import config_group
 from tissue.cli.issue import issue_group
 from tissue.cli.label import label_group
+from tissue.cli.migrate import migrate_to_hash_ids
 from tissue.cli.milestone import milestone_group
 from tissue.storage.config import ConfigStorage
 
@@ -58,6 +59,7 @@ cli.add_command(issue_group, name="issue")
 cli.add_command(label_group, name="label")
 cli.add_command(milestone_group, name="milestone")
 cli.add_command(config_group, name="config")
+cli.add_command(migrate_to_hash_ids, name="migrate")
 
 
 # Convenience aliases for common issue commands
@@ -118,9 +120,9 @@ def create_issue(
 
 
 @cli.command(name="view")
-@click.argument("issue_id", type=int)
+@click.argument("issue_id", type=str)
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON")
-def view_issue(issue_id: int, output_json: bool) -> None:
+def view_issue(issue_id: str, output_json: bool) -> None:
     """View an issue (alias for 'tissue issue view')."""
     from tissue.cli.issue import view
 
@@ -129,7 +131,7 @@ def view_issue(issue_id: int, output_json: bool) -> None:
 
 
 @cli.command(name="edit")
-@click.argument("issue_id", type=int)
+@click.argument("issue_id", type=str)
 @click.option("--title", help="Update title")
 @click.option("--body", help="Update body")
 @click.option("--add-label", multiple=True, help="Add label")
@@ -138,7 +140,7 @@ def view_issue(issue_id: int, output_json: bool) -> None:
 @click.option("--add-assignee", multiple=True, help="Add assignee")
 @click.option("--remove-assignee", multiple=True, help="Remove assignee")
 def edit_issue(
-    issue_id: int,
+    issue_id: str,
     title: str | None,
     body: str | None,
     add_label: tuple[str],
@@ -165,9 +167,9 @@ def edit_issue(
 
 
 @cli.command(name="close")
-@click.argument("issue_id", type=int)
+@click.argument("issue_id", type=str)
 @click.option("--comment", help="Add closing comment")
-def close_issue(issue_id: int, comment: str | None) -> None:
+def close_issue(issue_id: str, comment: str | None) -> None:
     """Close an issue (alias for 'tissue issue close')."""
     from tissue.cli.issue import close
 
@@ -176,8 +178,8 @@ def close_issue(issue_id: int, comment: str | None) -> None:
 
 
 @cli.command(name="reopen")
-@click.argument("issue_id", type=int)
-def reopen_issue(issue_id: int) -> None:
+@click.argument("issue_id", type=str)
+def reopen_issue(issue_id: str) -> None:
     """Reopen a closed issue (alias for 'tissue issue reopen')."""
     from tissue.cli.issue import reopen
 
@@ -186,9 +188,9 @@ def reopen_issue(issue_id: int) -> None:
 
 
 @cli.command(name="comment")
-@click.argument("issue_id", type=int)
+@click.argument("issue_id", type=str)
 @click.option("--body", help="Comment text")
-def comment_issue(issue_id: int, body: str | None) -> None:
+def comment_issue(issue_id: str, body: str | None) -> None:
     """Add a comment to an issue (alias for 'tissue issue comment')."""
     from tissue.cli.issue import add_comment
 

@@ -70,8 +70,8 @@ tissue create
 # List all open issues
 tissue list
 
-# View details
-tissue view 1
+# View details (use short hash prefix)
+tissue view a1b2c3d4
 
 # Filter by label or milestone
 tissue list --label bug
@@ -81,14 +81,14 @@ tissue list --milestone v1.0
 ### 4. Work with issues
 
 ```bash
-# Add a comment
-tissue comment 1 --body "Working on this now"
+# Add a comment (use any unique hash prefix)
+tissue comment a1b2 --body "Working on this now"
 
 # Close an issue
-tissue close 1 --comment "Fixed in commit abc123"
+tissue close a1b2c3d4 --comment "Fixed in commit abc123"
 
 # Reopen if needed
-tissue reopen 1
+tissue reopen a1b2c3d4
 ```
 
 ## Common Commands
@@ -96,15 +96,15 @@ tissue reopen 1
 ### Managing Issues
 
 ```bash
-tissue create                          # Create a new issue (interactive)
-tissue list                            # List open issues
-tissue list --status closed            # List closed issues
-tissue view 1                          # View issue details
-tissue edit 1 --title "New title"      # Update title
-tissue edit 1 --add-label priority     # Add label
-tissue edit 1 --milestone v1.0         # Set milestone
-tissue close 1                         # Close issue
-tissue comment 1                       # Add comment (opens editor)
+tissue create                               # Create a new issue (interactive)
+tissue list                                 # List open issues
+tissue list --status closed                 # List closed issues
+tissue view a1b2c3d4                        # View issue details (short hash)
+tissue edit a1b2 --title "New title"        # Update title (short hash)
+tissue edit a1b2 --add-label priority       # Add label
+tissue edit a1b2 --milestone v1.0           # Set milestone
+tissue close a1b2c3d4                       # Close issue
+tissue comment a1b2                         # Add comment (opens editor)
 ```
 
 ### Working with Labels
@@ -141,8 +141,8 @@ tissue list --json | jq 'group_by(.milestone) | map({milestone: .[0].milestone, 
 tissue label list --json
 tissue milestone list --json
 
-# Single issue details
-tissue view 1 --json
+# Single issue details (using short hash)
+tissue view a1b2c3d4 --json
 ```
 
 This enables integration with scripts, CI/CD pipelines, and external tools.
@@ -160,20 +160,20 @@ tissue label create enhancement --color "#a2eeef"
 
 # Track an issue
 tissue create --title "Add user authentication" --label enhancement
-# This creates issue #1
+# Output: Created issue #a1b2c3d4: Add user authentication
 
-# Work on it, add updates
-tissue comment 1 --body "Started implementation in auth-branch"
+# Work on it, add updates (use short hash prefix)
+tissue comment a1b2 --body "Started implementation in auth-branch"
 
 # Reference in commits
-git commit -m "Add login form (fixes #1)"
+git commit -m "Add login form (fixes #a1b2c3d4)"
 
 # Close when done
-tissue close 1 --comment "Merged auth-branch"
+tissue close a1b2 --comment "Merged auth-branch"
 
 # Commit the issue updates
 git add .tissue/
-git commit -m "Close issue #1"
+git commit -m "Close issue #a1b2c3d4"
 ```
 
 ## Running from Subdirectories
@@ -194,13 +194,13 @@ Issues are stored as individual JSON files in `.tissue/issues/`. This makes them
 
 - **Human-readable**: Open any issue in a text editor
 - **Git-friendly**: Meaningful diffs when issues change
-- **Mergeable**: Different branches can modify different issues
+- **Conflict-free**: Hash-based IDs mean no conflicts when merging branches
 
-Example: `.tissue/issues/1.json`
+Example: `.tissue/issues/a1b2c3d4...64chars.json`
 
 ```json
 {
-  "id": 1,
+  "id": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2",
   "title": "Fix authentication bug",
   "body": "Users can't log in when...",
   "status": "open",
@@ -211,6 +211,8 @@ Example: `.tissue/issues/1.json`
   "updated_at": "2025-01-01T00:00:00Z"
 }
 ```
+
+Issue IDs are SHA256 hashes derived from content (title, author, body, timestamp). Use short prefixes (e.g., `a1b2c3d4`) in commands—tissue finds the matching issue.
 
 ## Working with Git Branches
 
@@ -224,13 +226,13 @@ When working with tissue across git branches:
 
 ```bash
 # Good workflow
-git checkout -b fix/issue-23
-tissue comment 23 --body "Working on this"
+git checkout -b fix/issue-a1b2c3d4
+tissue comment a1b2 --body "Working on this"
 # ... make code changes ...
-git commit -m "Implement fix for issue #23"
-tissue close 23 --comment "Fixed"
-git add .tissue/ && git commit -m "Close issue #23"
-git checkout main && git merge fix/issue-23
+git commit -m "Implement fix for issue #a1b2c3d4"
+tissue close a1b2 --comment "Fixed"
+git add .tissue/ && git commit -m "Close issue #a1b2c3d4"
+git checkout main && git merge fix/issue-a1b2c3d4
 ```
 
 ### Handling Merge Conflicts
@@ -260,14 +262,16 @@ uv run pytest        # Run tests
 
 ## Roadmap
 
-### Current Limitations
+### Recent Additions
 
-- **Issue IDs**: Uses auto-incrementing numbers, which can conflict when merging branches
-- **No search**: Full-text search across issues not yet implemented
+- **Hash-based IDs**: Content-based SHA256 hashes for conflict-free merging across branches
+- **Migration Tool**: `tissue migrate` converts existing repos from integer to hash-based IDs
+- **Short Hash Lookups**: Use any unique prefix (e.g., `a1b2`) instead of full 64-char IDs
+- **CI/CD Pipeline**: Automated testing with GitHub Actions
+- **JSON Output**: `--json` flag for all list commands for scripting
 
 ### Planned Features
 
-- **Hash-based IDs**: Use content hashes instead of numbers for conflict-free merging
 - **Search**: Full-text search across issues and comments
 - **Templates**: Issue templates for common patterns
 - **Bulk operations**: Close, label, or edit multiple issues at once
