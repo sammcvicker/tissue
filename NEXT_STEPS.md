@@ -41,11 +41,18 @@
    - Context snippets with highlighted matches
    - JSON output for scripting
    - 22 comprehensive tests added
-   - 90 total tests passing
+
+8. ✅ **Issue #18: Shell completion** - COMPLETED (v0.3.0)
+   - New `tissue completion <shell>` command for Bash/Zsh/Fish
+   - Dynamic completion for issue IDs, labels, and milestones
+   - Title/description hints in completion suggestions
+   - 17 comprehensive tests added
+   - 107 total tests passing
 
 ## Current State (Last Updated: 2026-01-04)
 
 ### What's Working
+- ✅ Shell completion for Bash/Zsh/Fish (#18)
 - ✅ Full-text search with AND/OR/phrase support (#2)
 - ✅ Hash-based IDs for conflict-free merging (#1)
 - ✅ Migration tool for upgrading existing repos
@@ -70,7 +77,7 @@
 
 ### What's Missing (v0.3.0 target)
 - ✅ Search functionality (#2) - COMPLETED
-- ⬜ Bash/zsh completion scripts (#18)
+- ✅ Bash/zsh/fish completion scripts (#18) - COMPLETED
 - ⬜ Issue dependencies (#11)
 - ⬜ Configuration preferences (#14)
 
@@ -83,9 +90,10 @@
 - ✅ Issue #20: Subdirectory path fix
 
 ### v0.3.0 - Search & Discovery (Due: 2025-03-15)
-**Status:** In progress (1 completed, 4 open issues)
+**Status:** In progress (2 completed, 2 open issues)
 - ✅ Full-text search (#2) - COMPLETED
-Major features remaining: dependencies, shell completion, configuration
+- ✅ Shell completion (#18) - COMPLETED
+Major features remaining: dependencies, configuration
 
 ### v0.4.0 - Templates & Bulk Operations (Due: 2025-04-30)
 **Status:** Not started (5 open issues)
@@ -210,19 +218,15 @@ The repository has:
 - CI/CD workflows for automated testing and releases
 - Clear roadmap through v1.0.0
 
-**Just completed:** Issue #2 (full-text search)
-- Implemented `tissue search <query>` command
-- Search across issue titles, bodies, and comments
-- AND (default), OR operators, and quoted phrase support
-- Results sorted by relevance with title matches ranked higher
-- Context snippets with highlighted matching terms
-- Status filtering (--status) and result limits (--limit)
-- JSON output (--json) for scripting
-- 22 comprehensive tests added, 90 total tests passing
+**Just completed:** Issue #18 (shell completion)
+- Implemented `tissue completion <shell>` command for Bash/Zsh/Fish
+- Dynamic completion for issue IDs with title hints
+- Dynamic completion for labels and milestones
+- All issue-related commands support tab completion
+- 17 comprehensive tests added, 107 total tests passing
 - Documentation updated (README, CHANGELOG)
 
 **Best starting points for next session:**
-- Issue #18 (bash/zsh completion) - good-first-issue for v0.3.0 milestone
 - Issue #11 (issue dependencies) - major feature for v0.3.0
 - Issue #14 (configuration preferences) - enhances user experience
 - Issue #15 (performance documentation) - good next step for v1.0.0
@@ -236,4 +240,4 @@ The repository has:
 - Commit all .tissue/ changes after updating issues
 
 ---
-*Last updated: 2026-01-04 after completing issue #2 (full-text search)*
+*Last updated: 2026-01-04 after completing issue #18 (shell completion)*
