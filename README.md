@@ -276,6 +276,40 @@ Quick tips:
 - Use `tissue comment` to signal you're working on an issue
 - Validate JSON after resolving conflicts: `python -m json.tool .tissue/issues/X.json`
 
+## Shell Completion
+
+Tissue supports tab completion for Bash, Zsh, and Fish shells. This includes:
+- Command and option names
+- Issue IDs (with title hints)
+- Label names
+- Milestone names
+
+### Installation
+
+Generate and source the completion script for your shell:
+
+```bash
+# Bash (add to ~/.bashrc)
+tissue completion bash > ~/.tissue-completion.bash
+echo 'source ~/.tissue-completion.bash' >> ~/.bashrc
+
+# Zsh (add to ~/.zshrc)
+tissue completion zsh > ~/.tissue-completion.zsh
+echo 'source ~/.tissue-completion.zsh' >> ~/.zshrc
+
+# Fish
+tissue completion fish > ~/.config/fish/completions/tissue.fish
+```
+
+After adding, restart your shell or source the file to enable completion:
+
+```bash
+# Example: try typing and press Tab
+tissue view <TAB>        # Shows available issue IDs
+tissue list --label <TAB> # Shows available labels
+tissue edit a1b2 --milestone <TAB>  # Shows milestones
+```
+
 ## Development
 
 Want to contribute or modify tissue? Easy setup:
@@ -291,6 +325,7 @@ uv run pytest        # Run tests
 
 ### Recent Additions
 
+- **Shell Completion**: Tab completion for Bash, Zsh, and Fish with dynamic issue, label, and milestone suggestions
 - **Full-text Search**: Search across issue titles, bodies, and comments with AND/OR operators and phrase matching
 - **Hash-based IDs**: Content-based SHA256 hashes for conflict-free merging across branches
 - **Migration Tool**: `tissue migrate` converts existing repos from integer to hash-based IDs

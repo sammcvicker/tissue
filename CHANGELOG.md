@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Shell completion for Bash, Zsh, and Fish (#18)
+  - New `tissue completion <shell>` command generates completion scripts
+  - Dynamic completion for issue IDs with title hints
+  - Dynamic completion for label names with descriptions
+  - Dynamic completion for milestone names with titles
+  - All issue-related commands support tab completion
+  - 17 comprehensive tests for completion functionality
 - Full-text search functionality across issues and comments (#2)
   - New `tissue search <query>` command for searching
   - Searches through issue titles, bodies, and comments
@@ -178,9 +185,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 **Next Milestone:** v0.3.0
 - ✅ Full-text search across issues and comments (#2)
+- ✅ Bash/zsh/fish completion scripts (#18)
 - Issue dependencies (#11)
 - Configuration preferences (#14)
-- Bash/zsh completion scripts (#18)
 
 **Future Milestones:**
 - v0.4.0: Templates & Bulk Operations
