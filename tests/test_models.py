@@ -10,7 +10,6 @@ from tissue.models.issue import Comment, Issue
 from tissue.models.label import Label
 from tissue.models.milestone import Milestone
 
-
 # Example hash IDs for testing (64-character SHA256 hashes)
 TEST_ISSUE_ID = "a" * 64  # Simplified test hash
 TEST_COMMENT_ID = "b" * 64  # Simplified test hash
