@@ -33,9 +33,20 @@
    - GitHub Actions for testing and releases
    - Dependabot for dependency updates
 
-## Current State (Last Updated: 2025-12-23)
+7. ✅ **Issue #2: Full-text search** - COMPLETED (v0.3.0)
+   - New `tissue search <query>` command
+   - Search across issue titles, bodies, and comments
+   - AND (default), OR operators, and quoted phrases
+   - Status filtering and result limits
+   - Context snippets with highlighted matches
+   - JSON output for scripting
+   - 22 comprehensive tests added
+   - 90 total tests passing
+
+## Current State (Last Updated: 2026-01-04)
 
 ### What's Working
+- ✅ Full-text search with AND/OR/phrase support (#2)
 - ✅ Hash-based IDs for conflict-free merging (#1)
 - ✅ Migration tool for upgrading existing repos
 - ✅ Basic issue CRUD operations
@@ -58,7 +69,7 @@
 - No critical bugs currently open!
 
 ### What's Missing (v0.3.0 target)
-- ⬜ Search functionality (#2)
+- ✅ Search functionality (#2) - COMPLETED
 - ⬜ Bash/zsh completion scripts (#18)
 - ⬜ Issue dependencies (#11)
 - ⬜ Configuration preferences (#14)
@@ -72,8 +83,9 @@
 - ✅ Issue #20: Subdirectory path fix
 
 ### v0.3.0 - Search & Discovery (Due: 2025-03-15)
-**Status:** Not started (5 open issues)
-Major features: search, dependencies, JSON output
+**Status:** In progress (1 completed, 4 open issues)
+- ✅ Full-text search (#2) - COMPLETED
+Major features remaining: dependencies, shell completion, configuration
 
 ### v0.4.0 - Templates & Bulk Operations (Due: 2025-04-30)
 **Status:** Not started (5 open issues)
@@ -132,20 +144,20 @@ Focus: testing, documentation, data integrity
 
 ## Open Questions / Decisions Needed
 
-1. **Hash-based IDs (#1)**:
-   - Should we use full SHA256 or shorter hash?
-   - Migration strategy for existing repos?
-   - Display format (show full or truncated)?
+1. **Issue Dependencies (#11)**:
+   - How to represent dependencies in issue JSON?
+   - Block/depend syntax in commands?
+   - Visualization of dependency graph?
 
-2. **Search (#2)**:
-   - In-memory index vs. external library (whoosh, tantivy)?
-   - Index persistence or rebuild each time?
-   - Query syntax (simple text vs. advanced operators)?
+2. **Shell Completion (#18)**:
+   - Support bash and zsh, or add fish/powershell?
+   - Dynamic vs static completion scripts?
+   - Where to install completion files?
 
-3. **Breaking Changes**:
-   - Version numbering for breaking changes?
-   - Support for old format or require migration?
-   - Migration tooling priority?
+3. **Configuration (#14)**:
+   - What preferences to support?
+   - Per-project vs global config?
+   - Config file format?
 
 ## Context for Next Session
 
@@ -198,20 +210,22 @@ The repository has:
 - CI/CD workflows for automated testing and releases
 - Clear roadmap through v1.0.0
 
-**Just completed:** Issue #1 (hash-based IDs)
-- Implemented SHA256 content hashes for all issue and comment IDs
-- Created migration tool (`tissue migrate`) for upgrading existing repos
-- Short hash prefixes work for all commands (e.g., `a1b2` instead of full 64-char hash)
-- All 68 tests updated and passing
+**Just completed:** Issue #2 (full-text search)
+- Implemented `tissue search <query>` command
+- Search across issue titles, bodies, and comments
+- AND (default), OR operators, and quoted phrase support
+- Results sorted by relevance with title matches ranked higher
+- Context snippets with highlighted matching terms
+- Status filtering (--status) and result limits (--limit)
+- JSON output (--json) for scripting
+- 22 comprehensive tests added, 90 total tests passing
 - Documentation updated (README, CHANGELOG)
-- .tissue/ directory migrated to hash-based IDs
-- v0.2.0 milestone is now COMPLETE!
 
 **Best starting points for next session:**
-- Issue #2 (full-text search) - major feature for v0.3.0
 - Issue #18 (bash/zsh completion) - good-first-issue for v0.3.0 milestone
-- Issue #15 (performance documentation) - good next step for v1.0.0
+- Issue #11 (issue dependencies) - major feature for v0.3.0
 - Issue #14 (configuration preferences) - enhances user experience
+- Issue #15 (performance documentation) - good next step for v1.0.0
 
 ## Remember
 
@@ -222,4 +236,4 @@ The repository has:
 - Commit all .tissue/ changes after updating issues
 
 ---
-*Last updated: 2025-12-23 after completing issue #1 (hash-based IDs)*
+*Last updated: 2026-01-04 after completing issue #2 (full-text search)*
