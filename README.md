@@ -123,6 +123,33 @@ tissue milestone list
 tissue milestone close v1.0
 ```
 
+### Searching Issues
+
+Search through all issue titles, bodies, and comments:
+
+```bash
+# Simple search
+tissue search bug
+
+# Multiple terms (AND by default)
+tissue search authentication error
+
+# OR operator
+tissue search bug OR enhancement
+
+# Quoted phrases
+tissue search "user authentication"
+
+# Filter by status
+tissue search login --status open
+
+# Limit results
+tissue search performance --limit 5
+
+# JSON output for scripting
+tissue search bug --json
+```
+
 ### JSON Output for Scripting
 
 All list commands support `--json` output for scripting and automation:
@@ -264,6 +291,7 @@ uv run pytest        # Run tests
 
 ### Recent Additions
 
+- **Full-text Search**: Search across issue titles, bodies, and comments with AND/OR operators and phrase matching
 - **Hash-based IDs**: Content-based SHA256 hashes for conflict-free merging across branches
 - **Migration Tool**: `tissue migrate` converts existing repos from integer to hash-based IDs
 - **Short Hash Lookups**: Use any unique prefix (e.g., `a1b2`) instead of full 64-char IDs
@@ -272,7 +300,6 @@ uv run pytest        # Run tests
 
 ### Planned Features
 
-- **Search**: Full-text search across issues and comments
 - **Templates**: Issue templates for common patterns
 - **Bulk operations**: Close, label, or edit multiple issues at once
 - **GitHub sync** (optional): Two-way sync with GitHub Issues

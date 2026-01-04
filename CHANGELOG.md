@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Full-text search functionality across issues and comments (#2)
+  - New `tissue search <query>` command for searching
+  - Searches through issue titles, bodies, and comments
+  - Supports AND (default), OR operators, and quoted phrases
+  - Results sorted by relevance with title matches ranked higher
+  - Context snippets with highlighted matching terms
+  - Filter by status with `--status open|closed|all`
+  - Limit results with `--limit N`
+  - JSON output support with `--json` flag
+  - 22 comprehensive tests for search functionality
 - **BREAKING**: Hash-based issue IDs for conflict-free merging (#1)
   - Issue IDs are now SHA256 hashes derived from content (title, author, body, timestamp)
   - Comment IDs are also hash-based
@@ -167,7 +177,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ✅ Add atomic file writes (#17)
 
 **Next Milestone:** v0.3.0
-- Full-text search across issues and comments (#2)
+- ✅ Full-text search across issues and comments (#2)
 - Issue dependencies (#11)
 - Configuration preferences (#14)
 - Bash/zsh completion scripts (#18)

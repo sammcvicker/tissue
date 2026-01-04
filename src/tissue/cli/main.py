@@ -1,17 +1,21 @@
 """Main CLI entry point."""
 
+import json
 import sys
 from pathlib import Path
 
 import click
 from rich.console import Console
+from rich.text import Text
 
 from tissue.cli.config import config_group
 from tissue.cli.issue import issue_group
 from tissue.cli.label import label_group
 from tissue.cli.migrate import migrate_to_hash_ids
 from tissue.cli.milestone import milestone_group
+from tissue.search import SearchResult, get_context_snippet, search_issues
 from tissue.storage.config import ConfigStorage
+from tissue.storage.issue import IssueStorage
 
 console = Console()
 
@@ -60,6 +64,143 @@ cli.add_command(label_group, name="label")
 cli.add_command(milestone_group, name="milestone")
 cli.add_command(config_group, name="config")
 cli.add_command(migrate_to_hash_ids, name="migrate")
+
+
+def _format_search_result(result: SearchResult, context_chars: int = 50) -> None:
+    """Format and print a search result with context snippets.
+
+    Args:
+        result: Search result to display
+        context_chars: Number of context characters around matches
+    """
+    issue = result.issue
+    short_id = issue.id[:8]
+
+    # Print issue header
+    status_color = "green" if issue.status == "open" else "red"
+    console.print(
+        f"[bold blue]#{short_id}[/bold blue] "
+        f"[{status_color}][{issue.status}][/{status_color}] "
+        f"[bold]{issue.title}[/bold]"
+    )
+
+    # Group matches by field
+    shown_fields: set[tuple[str, int | None]] = set()
+
+    for match in result.matches:
+        field_key = (match.field, match.comment_index)
+
+        # Only show one snippet per field
+        if field_key in shown_fields:
+            continue
+        shown_fields.add(field_key)
+
+        # Get context snippet
+        snippet, match_start, match_end = get_context_snippet(
+            match.text, match.start, match.end, context_chars
+        )
+
+        # Create highlighted text
+        text = Text()
+        text.append(snippet[:match_start])
+        text.append(snippet[match_start:match_end], style="bold yellow")
+        text.append(snippet[match_end:])
+
+        # Print field label and snippet
+        if match.field == "title":
+            field_label = "[dim]title:[/dim]"
+        elif match.field == "body":
+            field_label = "[dim]body:[/dim]"
+        else:
+            field_label = f"[dim]comment {match.comment_index}:[/dim]"
+
+        console.print(f"  {field_label} ", end="")
+        console.print(text)
+
+    console.print()
+
+
+@cli.command(name="search")
+@click.argument("query", nargs=-1, required=True)
+@click.option(
+    "--status",
+    type=click.Choice(["open", "closed", "all"]),
+    default="all",
+    help="Filter by status",
+)
+@click.option("--limit", "-n", type=int, default=20, help="Maximum results to show")
+@click.option("--context", "-c", type=int, default=50, help="Context chars around matches")
+@click.option("--json", "output_json", is_flag=True, help="Output raw JSON")
+def search_cmd(
+    query: tuple[str, ...],
+    status: str,
+    limit: int,
+    context: int,
+    output_json: bool,
+) -> None:
+    """Search issues and comments.
+
+    Searches through issue titles, bodies, and comments for matching text.
+
+    Examples:
+
+        tissue search bug fix
+
+        tissue search "exact phrase"
+
+        tissue search error OR warning
+
+        tissue search authentication --status open
+    """
+    try:
+        storage = IssueStorage()
+    except FileNotFoundError as e:
+        console.print(f"[red]Error:[/red] {e}")
+        raise SystemExit(1) from e
+
+    # Join query parts
+    query_str = " ".join(query)
+
+    # Get issues (filter by status if not "all")
+    issues = storage.list_all() if status == "all" else storage.filter_issues(status=status)
+
+    # Search
+    results = search_issues(issues, query_str)
+
+    # Apply limit
+    results = results[:limit]
+
+    if output_json:
+        # JSON output
+        output = []
+        for result in results:
+            output.append({
+                "issue_id": result.issue.id,
+                "short_id": result.issue.id[:8],
+                "title": result.issue.title,
+                "status": result.issue.status,
+                "score": result.score,
+                "matches": [
+                    {
+                        "field": m.field,
+                        "start": m.start,
+                        "end": m.end,
+                        "comment_index": m.comment_index,
+                    }
+                    for m in result.matches
+                ],
+            })
+        console.print(json.dumps(output, indent=2))
+        return
+
+    if not results:
+        console.print(f"[yellow]No results found for:[/yellow] {query_str}")
+        return
+
+    console.print(f"[dim]Found {len(results)} result(s) for:[/dim] [bold]{query_str}[/bold]\n")
+
+    for result in results:
+        _format_search_result(result, context)
 
 
 # Convenience aliases for common issue commands
