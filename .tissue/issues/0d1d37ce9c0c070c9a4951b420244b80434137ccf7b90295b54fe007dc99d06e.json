@@ -2,7 +2,7 @@
   "id": "0d1d37ce9c0c070c9a4951b420244b80434137ccf7b90295b54fe007dc99d06e",
   "title": "Add bash/zsh completion scripts",
   "body": "**Feature:**\nProvide shell completion for better CLI experience.\n\n**Completion Support:**\n- Command names (create, list, edit, etc.)\n- Option flags (--label, --milestone, etc.)\n- Issue IDs (from current repo)\n- Label names (from current repo)\n- Milestone names (from current repo)\n\n**Example:**\n```bash\ntissue edit 1 --add-label <TAB>\n# Shows: bug, enhancement, documentation, ...\n\ntissue list --milestone <TAB>\n# Shows: v0.2.0, v0.3.0, v1.0.0\n```\n\n**Implementation:**\nClick provides built-in completion support:\n```python\n# In CLI\nimport click\n@click.group()\ndef cli():\n    pass\n\n# Generate completion\ntissue --install-completion bash\ntissue --install-completion zsh\n```\n\n**Installation:**\n```bash\n# Bash\ntissue completion bash > ~/.tissue-completion.bash\necho 'source ~/.tissue-completion.bash' >> ~/.bashrc\n\n# Zsh\ntissue completion zsh > ~/.tissue-completion.zsh\necho 'source ~/.tissue-completion.zsh' >> ~/.zshrc\n\n# Fish\ntissue completion fish > ~/.config/fish/completions/tissue.fish\n```\n\n**Dynamic Completions:**\n- Read current .tissue/ for IDs, labels, milestones\n- Cache for performance\n- Fall back gracefully if not in tissue repo\n\n**Documentation:**\n- Add completion section to README\n- Include in installation guide",
-  "status": "open",
+  "status": "closed",
   "author": "sammcvicker@protonmail.com",
   "assignees": [],
   "labels": [
@@ -11,7 +11,15 @@
   ],
   "milestone": "v0.3.0",
   "created_at": "2025-11-04T16:31:17.158541Z",
-  "updated_at": "2025-11-04T16:31:17.158691Z",
-  "closed_at": null,
-  "comments": []
+  "updated_at": "2026-01-04T21:56:03.191326Z",
+  "closed_at": "2026-01-04T21:56:03.191323Z",
+  "comments": [
+    {
+      "id": "d548cdb8f8450e82399b1265dbbdcc3ecddf1173974722968068fb419e557257",
+      "author": "sammcvicker@protonmail.com",
+      "body": "Implemented shell completion in commit 4cef430. Supports Bash, Zsh, and Fish with dynamic completion for issue IDs, labels, and milestones. 17 comprehensive tests added.",
+      "created_at": "2026-01-04T21:56:03.191309Z",
+      "updated_at": "2026-01-04T21:56:03.191310Z"
+    }
+  ]
 }
