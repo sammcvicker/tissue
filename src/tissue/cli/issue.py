@@ -4,6 +4,7 @@ import json
 
 import click
 
+from tissue.cli.completion import complete_issue_ids, complete_labels, complete_milestones
 from tissue.models.issue import Comment, Issue
 from tissue.storage.config import ConfigStorage
 from tissue.storage.issue import IssueStorage
@@ -65,8 +66,8 @@ def issue_group() -> None:
 @issue_group.command(name="create")
 @click.option("--title", prompt=True, help="Issue title")
 @click.option("--body", help="Issue body")
-@click.option("--label", multiple=True, help="Add label")
-@click.option("--milestone", help="Set milestone")
+@click.option("--label", multiple=True, shell_complete=complete_labels, help="Add label")
+@click.option("--milestone", shell_complete=complete_milestones, help="Set milestone")
 @click.option("--assignee", multiple=True, help="Add assignee")
 def create(
     title: str, body: str | None, label: tuple[str], milestone: str | None, assignee: tuple[str]
@@ -117,8 +118,8 @@ def create(
     default="open",
     help="Filter by status",
 )
-@click.option("--label", multiple=True, help="Filter by label")
-@click.option("--milestone", help="Filter by milestone")
+@click.option("--label", multiple=True, shell_complete=complete_labels, help="Filter by label")
+@click.option("--milestone", shell_complete=complete_milestones, help="Filter by milestone")
 @click.option("--assignee", help="Filter by assignee")
 @click.option(
     "--sort", type=click.Choice(["id", "created", "updated"]), default="id", help="Sort order"
@@ -168,7 +169,7 @@ def list_cmd(
 
 
 @issue_group.command(name="view")
-@click.argument("issue_id", type=str)
+@click.argument("issue_id", type=str, shell_complete=complete_issue_ids)
 @click.option("--json", "output_json", is_flag=True, help="Output raw JSON")
 def view(issue_id: str, output_json: bool) -> None:
     """View an issue (accepts short or full hash)."""
@@ -230,12 +231,12 @@ def _apply_issue_updates(
 
 
 @issue_group.command(name="edit")
-@click.argument("issue_id", type=str)
+@click.argument("issue_id", type=str, shell_complete=complete_issue_ids)
 @click.option("--title", help="Update title")
 @click.option("--body", help="Update body")
-@click.option("--add-label", multiple=True, help="Add label")
-@click.option("--remove-label", multiple=True, help="Remove label")
-@click.option("--milestone", help="Set milestone (use empty string to clear)")
+@click.option("--add-label", multiple=True, shell_complete=complete_labels, help="Add label")
+@click.option("--remove-label", multiple=True, shell_complete=complete_labels, help="Remove label")
+@click.option("--milestone", shell_complete=complete_milestones, help="Set milestone (use empty string to clear)")
 @click.option("--add-assignee", multiple=True, help="Add assignee")
 @click.option("--remove-assignee", multiple=True, help="Remove assignee")
 def edit(
@@ -273,7 +274,7 @@ def edit(
 
 
 @issue_group.command(name="close")
-@click.argument("issue_id", type=str)
+@click.argument("issue_id", type=str, shell_complete=complete_issue_ids)
 @click.option("--comment", help="Add closing comment")
 def close(issue_id: str, comment: str | None) -> None:
     """Close an issue (accepts short or full hash)."""
@@ -308,7 +309,7 @@ def close(issue_id: str, comment: str | None) -> None:
 
 
 @issue_group.command(name="reopen")
-@click.argument("issue_id", type=str)
+@click.argument("issue_id", type=str, shell_complete=complete_issue_ids)
 def reopen(issue_id: str) -> None:
     """Reopen a closed issue (accepts short or full hash)."""
     issue_storage = IssueStorage()
@@ -330,7 +331,7 @@ def reopen(issue_id: str) -> None:
 
 
 @issue_group.command(name="comment")
-@click.argument("issue_id", type=str)
+@click.argument("issue_id", type=str, shell_complete=complete_issue_ids)
 @click.option("--body", help="Comment text")
 def add_comment(issue_id: str, body: str | None) -> None:
     """Add a comment to an issue (accepts short or full hash)."""
