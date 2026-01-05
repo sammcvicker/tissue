@@ -56,9 +56,21 @@
    - 11 comprehensive tests added
    - 118 total tests passing
 
+10. ✅ **Issue #11: Issue dependencies** - COMPLETED (v0.3.0)
+   - Track blocking relationships with `blocked_by` and `blocks` fields
+   - Edit dependencies via `--blocked-by` and `--blocks` options
+   - Remove dependencies via `--remove-blocked-by` and `--remove-blocks`
+   - View dependencies in issue detail view
+   - Filter issues with `--blocked` and `--unblocked` options
+   - Circular dependency detection prevents invalid chains
+   - Warning when closing issues that block other open issues
+   - 28 comprehensive tests added
+   - 146 total tests passing
+
 ## Current State (Last Updated: 2026-01-05)
 
 ### What's Working
+- ✅ Issue dependencies with blocking relationships (#11)
 - ✅ Configuration preferences for display customization (#14)
 - ✅ Shell completion for Bash/Zsh/Fish (#18)
 - ✅ Full-text search with AND/OR/phrase support (#2)
@@ -78,7 +90,7 @@
 - ✅ Comprehensive CLI integration tests (#5)
 - ✅ CI/CD workflows (#19)
 - ✅ Development tooling with ruff, pytest-cov, and radon
-- ✅ 118 tests passing, mypy strict, ruff clean
+- ✅ 146 tests passing, mypy strict, ruff clean
 
 ### What's Broken
 - No critical bugs currently open!
@@ -87,7 +99,9 @@
 - ✅ Search functionality (#2) - COMPLETED
 - ✅ Bash/zsh/fish completion scripts (#18) - COMPLETED
 - ✅ Configuration preferences (#14) - COMPLETED
-- ⬜ Issue dependencies (#11)
+- ✅ Issue dependencies (#11) - COMPLETED
+
+**v0.3.0 milestone is COMPLETE!**
 
 ## Milestone Status
 
@@ -97,12 +111,12 @@
 - ✅ Issue #9: Merge conflict resolution documentation
 - ✅ Issue #20: Subdirectory path fix
 
-### v0.3.0 - Search & Discovery (Due: 2025-03-15)
-**Status:** In progress (3 completed, 1 open issue)
+### v0.3.0 - Search & Discovery ✅ COMPLETED
+**Status:** Complete!
 - ✅ Full-text search (#2) - COMPLETED
 - ✅ Shell completion (#18) - COMPLETED
 - ✅ Configuration preferences (#14) - COMPLETED
-Major feature remaining: dependencies
+- ✅ Issue dependencies (#11) - COMPLETED
 
 ### v0.4.0 - Templates & Bulk Operations (Due: 2025-04-30)
 **Status:** Not started (5 open issues)
@@ -173,16 +187,19 @@ Focus: testing, documentation, data integrity
 
 ## Context for Next Session
 
-**Just completed:** Issue #14 (configuration preferences)
-- Added `tissue config list/get/set` commands for display customization
-- DisplaySettings model with validation for date_format, color_output, max_title_length, table_style
-- Nested key support with dot notation (e.g., display.date_format)
-- format_time() function respects configured date format across all displays
-- NO_COLOR environment variable respected for accessibility
-- 11 comprehensive tests added, 118 total tests passing
+**Just completed:** Issue #11 (issue dependencies) - v0.3.0 NOW COMPLETE!
+- Added `blocked_by` and `blocks` fields to Issue model
+- Edit dependencies via `--blocked-by` and `--blocks` options
+- Remove dependencies via `--remove-blocked-by` and `--remove-blocks`
+- View dependencies in issue detail view
+- Filter issues with `--blocked` and `--unblocked` options
+- Circular dependency detection prevents invalid chains
+- Warning when closing issues that block other open issues
+- 28 comprehensive tests added, 146 total tests passing
 - Documentation updated (README, CHANGELOG)
 
 **Previous completions:**
+- Issue #14 (configuration preferences) - Display customization with tissue config
 - Issue #18 (shell completion) - Bash/Zsh/Fish completion scripts
 - Issue #2 (full-text search) - Search across titles, bodies, comments
 - Issue #5 (CLI integration tests) - 17 end-to-end tests
@@ -197,17 +214,18 @@ Focus: testing, documentation, data integrity
 The repository has:
 - Full issue tracking (20 issues, 4 milestones, 8 labels)
 - Working implementation of core features with data integrity
+- Issue dependencies with blocking relationships
 - Customizable display preferences (date format, colors, tables)
 - Full-text search with AND/OR/phrase support
 - Shell completion for Bash/Zsh/Fish
 - Hash-based IDs for conflict-free merging
 - Type safety with mypy strict mode
-- Low cyclomatic complexity (average A rating)
-- 118 comprehensive tests, mypy strict, ruff clean
+- Low cyclomatic complexity (average B rating)
+- 146 comprehensive tests, mypy strict, ruff clean
 - CI/CD workflows for automated testing
 
 **Best starting points for next session:**
-- Issue #11 (issue dependencies) - last major feature for v0.3.0
+- v0.4.0 features: Issue templates, bulk operations, git hooks, import/export
 - Issue #15 (performance documentation) - good for v1.0.0
 
 ## Remember
@@ -219,4 +237,4 @@ The repository has:
 - Commit all .tissue/ changes after updating issues
 
 ---
-*Last updated: 2026-01-04 after completing issue #18 (shell completion)*
+*Last updated: 2026-01-05 after completing issue #11 (issue dependencies) - v0.3.0 is now complete!*
