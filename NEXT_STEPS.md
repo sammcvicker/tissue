@@ -67,9 +67,21 @@
    - 28 comprehensive tests added
    - 146 total tests passing
 
+11. ✅ **Issue #63ce7029: Issue templates** - COMPLETED (v0.4.0)
+   - Create reusable templates with `tissue template create <name>`
+   - Templates support labels, assignees, milestone, title prefix, and body
+   - Use templates with `tissue create --template <name>`
+   - Manage templates: `tissue template list`, `show`, `edit`, `delete`
+   - Templates stored as Markdown with YAML frontmatter
+   - JSON output support for all template commands
+   - Shell completion for template names
+   - 29 comprehensive tests added
+   - 175 total tests passing
+
 ## Current State (Last Updated: 2026-01-05)
 
 ### What's Working
+- ✅ Issue templates for streamlined issue creation (#63ce7029)
 - ✅ Issue dependencies with blocking relationships (#11)
 - ✅ Configuration preferences for display customization (#14)
 - ✅ Shell completion for Bash/Zsh/Fish (#18)
@@ -119,8 +131,11 @@
 - ✅ Issue dependencies (#11) - COMPLETED
 
 ### v0.4.0 - Templates & Bulk Operations (Due: 2025-04-30)
-**Status:** Not started (5 open issues)
-Major features: templates, bulk ops, git hooks, import/export
+**Status:** In progress (1 complete, 4 open issues)
+- ✅ Issue templates (#63ce7029) - COMPLETED
+- Bulk operations (#1d56a2b6)
+- Git hooks integration (#d793f3bd)
+- Import/Export (#9ef99139, #eb744770)
 
 ### v1.0.0 - Production Ready (Due: 2025-06-30)
 **Status:** In progress (2 completed, 4 open issues)
@@ -187,18 +202,18 @@ Focus: testing, documentation, data integrity
 
 ## Context for Next Session
 
-**Just completed:** Issue #11 (issue dependencies) - v0.3.0 NOW COMPLETE!
-- Added `blocked_by` and `blocks` fields to Issue model
-- Edit dependencies via `--blocked-by` and `--blocks` options
-- Remove dependencies via `--remove-blocked-by` and `--remove-blocks`
-- View dependencies in issue detail view
-- Filter issues with `--blocked` and `--unblocked` options
-- Circular dependency detection prevents invalid chains
-- Warning when closing issues that block other open issues
-- 28 comprehensive tests added, 146 total tests passing
+**Just completed:** Issue #63ce7029 (issue templates) - First v0.4.0 feature!
+- Created `tissue template` command group for managing templates
+- Templates support labels, assignees, milestone, title prefix, and body
+- Use templates with `tissue create --template <name>`
+- Templates stored as Markdown with YAML frontmatter in .tissue/templates/
+- JSON output support and shell completion for template names
+- 29 comprehensive tests added, 175 total tests passing
 - Documentation updated (README, CHANGELOG)
+- Added PyYAML dependency for frontmatter parsing
 
 **Previous completions:**
+- Issue #11 (issue dependencies) - Blocking relationships
 - Issue #14 (configuration preferences) - Display customization with tissue config
 - Issue #18 (shell completion) - Bash/Zsh/Fish completion scripts
 - Issue #2 (full-text search) - Search across titles, bodies, comments
@@ -212,8 +227,9 @@ Focus: testing, documentation, data integrity
 - Issue #20 (subdirectory path fix) - All commands work from anywhere
 
 The repository has:
-- Full issue tracking (20 issues, 4 milestones, 8 labels)
+- Full issue tracking with templates support
 - Working implementation of core features with data integrity
+- Issue templates for streamlined issue creation
 - Issue dependencies with blocking relationships
 - Customizable display preferences (date format, colors, tables)
 - Full-text search with AND/OR/phrase support
@@ -221,11 +237,11 @@ The repository has:
 - Hash-based IDs for conflict-free merging
 - Type safety with mypy strict mode
 - Low cyclomatic complexity (average B rating)
-- 146 comprehensive tests, mypy strict, ruff clean
+- 175 comprehensive tests, mypy strict, ruff clean
 - CI/CD workflows for automated testing
 
 **Best starting points for next session:**
-- v0.4.0 features: Issue templates, bulk operations, git hooks, import/export
+- v0.4.0 features: Bulk operations, git hooks, import/export
 - Issue #15 (performance documentation) - good for v1.0.0
 
 ## Remember
@@ -237,4 +253,4 @@ The repository has:
 - Commit all .tissue/ changes after updating issues
 
 ---
-*Last updated: 2026-01-05 after completing issue #11 (issue dependencies) - v0.3.0 is now complete!*
+*Last updated: 2026-01-05 after completing issue #63ce7029 (issue templates) - First v0.4.0 feature complete!*

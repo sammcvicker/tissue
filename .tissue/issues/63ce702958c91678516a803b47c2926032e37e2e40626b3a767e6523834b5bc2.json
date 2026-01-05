@@ -2,16 +2,18 @@
   "id": "63ce702958c91678516a803b47c2926032e37e2e40626b3a767e6523834b5bc2",
   "title": "Add issue template support",
   "body": "**Feature:**\nAllow repositories to define issue templates for common issue types (bug reports, feature requests, etc.)\n\n**Requirements:**\n- Store templates in `.tissue/templates/`\n- Template format: Markdown with YAML frontmatter\n- Pre-populate labels, assignees from template\n- CLI: `tissue create --template bug-report`\n- Interactive template selection if multiple exist\n\n**Example Template:**\n```markdown\n---\nlabels: [bug]\nassignees: []\n---\n## Bug Description\n[Describe the bug]\n\n## Steps to Reproduce\n1. \n2. \n3. \n\n## Expected Behavior\n[What should happen]\n\n## Actual Behavior\n[What actually happens]\n```\n\n**Nice to have:**\n- Template validation\n- Required fields\n- Default template (`.tissue/templates/default.md`)",
-  "status": "open",
+  "status": "closed",
   "author": "sammcvicker@protonmail.com",
   "assignees": [],
   "labels": [
     "enhancement"
   ],
   "milestone": "v0.4.0",
+  "blocked_by": [],
+  "blocks": [],
   "created_at": "2025-11-04T16:28:19.970512Z",
-  "updated_at": "2026-01-05T14:01:49.787558Z",
-  "closed_at": null,
+  "updated_at": "2026-01-05T14:13:39.369566Z",
+  "closed_at": "2026-01-05T14:13:39.369564Z",
   "comments": [
     {
       "id": "5b26cce23109dd9079c244b8b78d0089bbabd6563fecb614809d72246985f272",
@@ -19,6 +21,13 @@
       "body": "Started work in branch: feat/issue-63ce7029-template-support",
       "created_at": "2026-01-05T14:01:49.787555Z",
       "updated_at": "2026-01-05T14:01:49.787555Z"
+    },
+    {
+      "id": "5239c19825504360b473f49732d1f851554faf66c7fd8d16daad5577ae6fa229",
+      "author": "sammcvicker@protonmail.com",
+      "body": "Implemented in commit 721c70e. Templates now available with `tissue template` commands and `tissue create --template` option. 29 comprehensive tests added, 175 total tests passing.",
+      "created_at": "2026-01-05T14:13:39.369547Z",
+      "updated_at": "2026-01-05T14:13:39.369548Z"
     }
   ]
 }
