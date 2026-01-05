@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Configuration for display preferences (#14)
+  - New `tissue config list` command shows all configuration options
+  - New `tissue config get <key>` command gets a configuration value
+  - New `tissue config set <key> <value>` command sets a configuration value
+  - Nested key support with dot notation (e.g., `display.date_format`)
+  - Display settings: date_format (relative/absolute/iso), color_output, max_title_length, table_style
+  - Respects NO_COLOR environment variable for accessibility
+  - 11 comprehensive tests for configuration functionality
 - Shell completion for Bash, Zsh, and Fish (#18)
   - New `tissue completion <shell>` command generates completion scripts
   - Dynamic completion for issue IDs with title hints

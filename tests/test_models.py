@@ -170,3 +170,99 @@ class TestConfig:
         config = Config(author="test@example.com")
         assert config.author == "test@example.com"
         # Config no longer tracks next_issue_id/next_comment_id - IDs are hash-based
+
+    def test_config_with_display_settings(self):
+        """Test config with display settings."""
+        from tissue.models.config import DateFormat, DisplaySettings
+
+        display = DisplaySettings(
+            date_format=DateFormat.ABSOLUTE,
+            color_output=False,
+            max_title_length=80,
+            table_style="square",
+        )
+        config = Config(author="test@example.com", display=display)
+        assert config.display.date_format == DateFormat.ABSOLUTE
+        assert config.display.color_output is False
+        assert config.display.max_title_length == 80
+        assert config.display.table_style == "square"
+
+    def test_config_default_display_settings(self):
+        """Test config has default display settings."""
+        from tissue.models.config import DateFormat
+
+        config = Config(author="test@example.com")
+        assert config.display.date_format == DateFormat.RELATIVE
+        assert config.display.color_output is True
+        assert config.display.max_title_length == 50
+        assert config.display.table_style == "rounded"
+
+    def test_display_settings_validation(self):
+        """Test display settings validation."""
+        from tissue.models.config import DisplaySettings
+
+        # max_title_length must be between 20 and 200
+        with pytest.raises(ValidationError):
+            DisplaySettings(max_title_length=10)
+
+        with pytest.raises(ValidationError):
+            DisplaySettings(max_title_length=300)
+
+        # table_style must be one of the valid values
+        with pytest.raises(ValidationError):
+            DisplaySettings(table_style="invalid")
+
+
+class TestTimeFormatting:
+    """Test time formatting utilities."""
+
+    def test_format_time_relative(self):
+        """Test relative time format."""
+        from datetime import UTC
+
+        from tissue.models.config import DateFormat
+        from tissue.utils.time import format_time
+
+        # Create a datetime 5 minutes ago
+        now = datetime.now(UTC)
+        five_min_ago = now.replace(
+            minute=now.minute - 5 if now.minute >= 5 else now.minute + 55,
+            hour=now.hour if now.minute >= 5 else now.hour - 1,
+        )
+
+        result = format_time(five_min_ago, DateFormat.RELATIVE)
+        assert "minute" in result or "just now" in result
+
+    def test_format_time_absolute(self):
+        """Test absolute time format."""
+        from datetime import UTC
+
+        from tissue.models.config import DateFormat
+        from tissue.utils.time import format_time
+
+        dt = datetime(2025, 6, 15, 14, 30, 0, tzinfo=UTC)
+        result = format_time(dt, DateFormat.ABSOLUTE)
+        assert result == "2025-06-15 14:30"
+
+    def test_format_time_iso(self):
+        """Test ISO time format."""
+        from datetime import UTC
+
+        from tissue.models.config import DateFormat
+        from tissue.utils.time import format_time
+
+        dt = datetime(2025, 6, 15, 14, 30, 0, tzinfo=UTC)
+        result = format_time(dt, DateFormat.ISO)
+        assert "2025-06-15" in result
+        assert "14:30:00" in result
+
+    def test_format_time_default(self):
+        """Test default format is relative."""
+        from datetime import UTC
+
+        from tissue.utils.time import format_time, relative_time
+
+        dt = datetime(2025, 6, 15, 14, 30, 0, tzinfo=UTC)
+        result = format_time(dt)
+        expected = relative_time(dt)
+        assert result == expected

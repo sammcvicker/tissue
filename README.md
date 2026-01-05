@@ -276,6 +276,35 @@ Quick tips:
 - Use `tissue comment` to signal you're working on an issue
 - Validate JSON after resolving conflicts: `python -m json.tool .tissue/issues/X.json`
 
+## Configuration
+
+Customize tissue's display preferences with the `config` command:
+
+```bash
+# List all configuration options
+tissue config list
+
+# Get a specific setting
+tissue config get display.date_format
+
+# Set a configuration value
+tissue config set display.date_format absolute
+tissue config set display.color_output false
+tissue config set display.table_style minimal
+```
+
+### Available Settings
+
+| Key | Values | Default | Description |
+|-----|--------|---------|-------------|
+| `author` | string | (from init) | Default author for issues |
+| `display.date_format` | `relative`, `absolute`, `iso` | `relative` | Date display format |
+| `display.color_output` | `true`, `false` | `true` | Enable colored output |
+| `display.max_title_length` | 20-200 | `50` | Max title length in lists |
+| `display.table_style` | `rounded`, `square`, `minimal`, `simple` | `rounded` | Table border style |
+
+The `NO_COLOR` environment variable is respected—set it to disable colors regardless of configuration.
+
 ## Shell Completion
 
 Tissue supports tab completion for Bash, Zsh, and Fish shells. This includes:
@@ -325,6 +354,7 @@ uv run pytest        # Run tests
 
 ### Recent Additions
 
+- **Configuration Preferences**: Customize date formats, colors, and table styles with `tissue config`
 - **Shell Completion**: Tab completion for Bash, Zsh, and Fish with dynamic issue, label, and milestone suggestions
 - **Full-text Search**: Search across issue titles, bodies, and comments with AND/OR operators and phrase matching
 - **Hash-based IDs**: Content-based SHA256 hashes for conflict-free merging across branches
