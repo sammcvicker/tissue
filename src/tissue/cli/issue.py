@@ -8,8 +8,25 @@ from tissue.cli.completion import complete_issue_ids, complete_labels, complete_
 from tissue.models.issue import Comment, Issue
 from tissue.storage.config import ConfigStorage
 from tissue.storage.issue import IssueStorage
+from tissue.storage.template import TemplateStorage
 from tissue.utils.display import console, create_issues_table, display_issue_detail
 from tissue.utils.editor import open_editor
+
+
+def complete_template_names(
+    ctx: click.Context, param: click.Parameter, incomplete: str
+) -> list[click.shell_completion.CompletionItem]:
+    """Shell completion for template names."""
+    try:
+        storage = TemplateStorage()
+        names = storage.list_names()
+        return [
+            click.shell_completion.CompletionItem(name)
+            for name in names
+            if name.startswith(incomplete)
+        ]
+    except FileNotFoundError:
+        return []
 
 
 def _validate_labels(labels: tuple[str, ...]) -> None:
@@ -64,25 +81,74 @@ def issue_group() -> None:
 
 
 @issue_group.command(name="create")
-@click.option("--title", prompt=True, help="Issue title")
+@click.option("--title", help="Issue title")
 @click.option("--body", help="Issue body")
 @click.option("--label", multiple=True, shell_complete=complete_labels, help="Add label")
 @click.option("--milestone", shell_complete=complete_milestones, help="Set milestone")
 @click.option("--assignee", multiple=True, help="Add assignee")
+@click.option("--template", "-t", shell_complete=complete_template_names, help="Use template")
 def create(
-    title: str, body: str | None, label: tuple[str], milestone: str | None, assignee: tuple[str]
+    title: str | None,
+    body: str | None,
+    label: tuple[str],
+    milestone: str | None,
+    assignee: tuple[str],
+    template: str | None,
 ) -> None:
     """Create a new issue."""
     config_storage = ConfigStorage()
     config = config_storage.load()
 
+    # Load template if specified
+    template_obj = None
+    if template:
+        template_storage = TemplateStorage()
+        template_obj = template_storage.load(template)
+        if not template_obj:
+            console.print(f"[red]Error:[/red] Template '{template}' not found")
+            console.print("[dim]List templates with 'tissue template list'[/dim]")
+            raise click.Abort()
+
+    # Merge template values with user-provided values
+    # User-provided values take precedence
+    final_labels: list[str] = list(label)
+    final_assignees: list[str] = list(assignee)
+
+    if template_obj:
+        # Labels: combine template labels with user-provided labels
+        for lbl in template_obj.labels:
+            if lbl not in final_labels:
+                final_labels.insert(0, lbl)
+
+        # Assignees: combine template assignees with user-provided assignees
+        for asg in template_obj.assignees:
+            if asg not in final_assignees:
+                final_assignees.insert(0, asg)
+
+        # Milestone: user-provided takes precedence
+        if milestone is None and template_obj.milestone:
+            milestone = template_obj.milestone
+
     # Validate inputs
-    _validate_labels(label)
+    _validate_labels(tuple(final_labels))
     _validate_milestone(milestone)
+
+    # Get title - prompt if not provided
+    if title is None:
+        prefix = template_obj.title_prefix if template_obj else ""
+        title = click.prompt("Issue title", default=prefix if prefix else None)
+        if not title:
+            console.print("[red]Error:[/red] Title is required")
+            raise click.Abort()
+
+    # Apply title prefix if using template
+    if template_obj and template_obj.title_prefix and not title.startswith(template_obj.title_prefix):
+        title = template_obj.title_prefix + title
 
     # Get body from editor if not provided
     if body is None:
-        body = open_editor(initial_content="# Issue description\n\n", extension=".md")
+        initial_content = template_obj.body if template_obj else "# Issue description\n\n"
+        body = open_editor(initial_content=initial_content, extension=".md")
         if body is None:
             console.print("[yellow]No description provided[/yellow]")
             body = ""
@@ -96,9 +162,9 @@ def create(
         title=title,
         body=body,
         author=config.author,
-        labels=list(label),
+        labels=final_labels,
         milestone=milestone,
-        assignees=list(assignee),
+        assignees=final_assignees,
     )
 
     # Save issue (no need to update config anymore)

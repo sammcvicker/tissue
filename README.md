@@ -346,6 +346,102 @@ tissue config set display.table_style minimal
 
 The `NO_COLOR` environment variable is respected—set it to disable colors regardless of configuration.
 
+## Issue Templates
+
+Create templates for common issue types (bug reports, feature requests, etc.):
+
+### Creating Templates
+
+```bash
+# Create a bug report template
+tissue template create bug-report \
+  --label bug \
+  --title-prefix "[Bug] " \
+  --body "## Description
+
+Describe the bug here.
+
+## Steps to Reproduce
+
+1.
+2.
+3.
+
+## Expected Behavior
+
+What should happen?"
+
+# Create a feature request template
+tissue template create feature-request \
+  --label enhancement \
+  --body "## Feature Description
+
+What would you like to add?
+
+## Use Case
+
+Why is this needed?"
+```
+
+### Managing Templates
+
+```bash
+# List all templates
+tissue template list
+
+# Show template details
+tissue template show bug-report
+
+# Edit a template
+tissue template edit bug-report --add-label urgent
+tissue template edit bug-report --milestone v1.0
+
+# Delete a template
+tissue template delete bug-report
+```
+
+### Using Templates
+
+When creating issues, use the `--template` option to apply a template:
+
+```bash
+# Create issue from template
+tissue create --template bug-report --title "Login button not working"
+
+# Template provides default values that can be overridden
+tissue create --template bug-report --title "Fix crash" --label critical
+```
+
+Templates apply:
+- **Labels**: Template labels are merged with command-line labels
+- **Assignees**: Template assignees are merged with command-line assignees
+- **Milestone**: Template milestone used if not specified on command line
+- **Title prefix**: Added to the beginning of your title
+- **Body**: Pre-populated in editor (or used as default body)
+
+### Template Format
+
+Templates are stored as Markdown files with YAML frontmatter in `.tissue/templates/`:
+
+```markdown
+---
+labels: [bug, needs-triage]
+assignees: [dev@example.com]
+milestone: v1.0
+title_prefix: "[Bug] "
+---
+
+## Description
+
+Describe the bug here.
+
+## Steps to Reproduce
+
+1.
+2.
+3.
+```
+
 ## Shell Completion
 
 Tissue supports tab completion for Bash, Zsh, and Fish shells. This includes:
@@ -395,6 +491,7 @@ uv run pytest        # Run tests
 
 ### Recent Additions
 
+- **Issue Templates**: Create reusable templates for bug reports, feature requests, etc. with `tissue template`
 - **Issue Dependencies**: Track blocking relationships with `--blocked-by` and `--blocks` options, filter with `--blocked`/`--unblocked`, circular dependency detection
 - **Configuration Preferences**: Customize date formats, colors, and table styles with `tissue config`
 - **Shell Completion**: Tab completion for Bash, Zsh, and Fish with dynamic issue, label, and milestone suggestions
@@ -407,9 +504,9 @@ uv run pytest        # Run tests
 
 ### Planned Features
 
-- **Templates**: Issue templates for common patterns
 - **Bulk operations**: Close, label, or edit multiple issues at once
-- **GitHub sync** (optional): Two-way sync with GitHub Issues
+- **Import/Export**: Migrate issues from GitHub, GitLab, or other systems
+- **Git hooks**: Automatic issue updates from commit messages
 
 See [PRD.md](PRD.md) for detailed product requirements.
 
