@@ -69,6 +69,23 @@ def _filter_by_assignee(issues: list[Issue], assignee: str | None) -> list[Issue
     return issues
 
 
+def _filter_by_blocked(issues: list[Issue], blocked: bool | None) -> list[Issue]:
+    """Filter issues by blocked status.
+
+    Args:
+        issues: List of issues to filter
+        blocked: True for blocked issues, False for unblocked, None for all
+
+    Returns:
+        Filtered list of issues
+    """
+    if blocked is None:
+        return issues
+    if blocked:
+        return [i for i in issues if i.is_blocked]
+    return [i for i in issues if not i.is_blocked]
+
+
 class IssueStorage:
     """Storage manager for issues."""
 
@@ -186,6 +203,7 @@ class IssueStorage:
         labels: list[str] | None = None,
         milestone: str | None = None,
         assignee: str | None = None,
+        blocked: bool | None = None,
     ) -> list[Issue]:
         """Filter issues by criteria.
 
@@ -194,6 +212,7 @@ class IssueStorage:
             labels: Filter by labels (must have all)
             milestone: Filter by milestone
             assignee: Filter by assignee
+            blocked: Filter by blocked status (True/False/None)
 
         Returns:
             Filtered list of issues
@@ -203,6 +222,7 @@ class IssueStorage:
         issues = _filter_by_labels(issues, labels)
         issues = _filter_by_milestone(issues, milestone)
         issues = _filter_by_assignee(issues, assignee)
+        issues = _filter_by_blocked(issues, blocked)
         return issues
 
     def sort_issues(
@@ -228,3 +248,203 @@ class IssueStorage:
             sort_by = "id"
 
         return sorted(issues, key=key_map[sort_by], reverse=reverse)
+
+    def would_create_cycle(
+        self, from_issue_id: str, to_issue_id: str
+    ) -> bool:
+        """Check if adding a dependency would create a circular dependency.
+
+        Checks if adding from_issue_id as blocked_by to_issue_id would create a cycle.
+        A cycle exists if to_issue_id is already (directly or transitively) blocked by from_issue_id.
+
+        Args:
+            from_issue_id: The issue that would become a blocker
+            to_issue_id: The issue that would become blocked
+
+        Returns:
+            True if adding this dependency would create a cycle
+        """
+        # Resolve IDs first
+        resolved_from = self._resolve_issue_id(from_issue_id)
+        resolved_to = self._resolve_issue_id(to_issue_id)
+
+        if not resolved_from or not resolved_to:
+            return False
+
+        # Self-reference is a cycle
+        if resolved_from == resolved_to:
+            return True
+
+        # BFS to find if to_issue_id transitively blocks from_issue_id
+        visited: set[str] = set()
+        to_visit = [resolved_to]
+
+        while to_visit:
+            current_id = to_visit.pop(0)
+            if current_id in visited:
+                continue
+            visited.add(current_id)
+
+            current_issue = self.load(current_id)
+            if not current_issue:
+                continue
+
+            # Check if current issue blocks the "from" issue (which would create a cycle)
+            for blocked_id in current_issue.blocks:
+                resolved_blocked = self._resolve_issue_id(blocked_id)
+                if resolved_blocked == resolved_from:
+                    return True
+                if resolved_blocked and resolved_blocked not in visited:
+                    to_visit.append(resolved_blocked)
+
+        return False
+
+    def add_dependency(
+        self, blocked_issue_id: str, blocker_issue_id: str
+    ) -> tuple[bool, str]:
+        """Add a dependency relationship between two issues.
+
+        Creates a bidirectional relationship:
+        - blocked_issue.blocked_by will include blocker_issue_id
+        - blocker_issue.blocks will include blocked_issue_id
+
+        Args:
+            blocked_issue_id: Issue that is blocked
+            blocker_issue_id: Issue that is doing the blocking
+
+        Returns:
+            Tuple of (success, message)
+        """
+        # Resolve IDs
+        resolved_blocked = self._resolve_issue_id(blocked_issue_id)
+        resolved_blocker = self._resolve_issue_id(blocker_issue_id)
+
+        if not resolved_blocked:
+            return False, f"Issue '{blocked_issue_id}' not found"
+        if not resolved_blocker:
+            return False, f"Issue '{blocker_issue_id}' not found"
+
+        # Check for cycles
+        if self.would_create_cycle(resolved_blocker, resolved_blocked):
+            return False, "Cannot add dependency: would create circular dependency"
+
+        # Load both issues
+        blocked_issue = self.load(resolved_blocked)
+        blocker_issue = self.load(resolved_blocker)
+
+        if not blocked_issue or not blocker_issue:
+            return False, "Failed to load issues"
+
+        # Add the dependency relationships
+        blocked_issue.add_blocked_by(resolved_blocker)
+        blocker_issue.add_blocks(resolved_blocked)
+
+        # Save both issues
+        self.save(blocked_issue)
+        self.save(blocker_issue)
+
+        return True, "Dependency added"
+
+    def remove_dependency(
+        self, blocked_issue_id: str, blocker_issue_id: str
+    ) -> tuple[bool, str]:
+        """Remove a dependency relationship between two issues.
+
+        Removes the bidirectional relationship:
+        - blocked_issue.blocked_by will no longer include blocker_issue_id
+        - blocker_issue.blocks will no longer include blocked_issue_id
+
+        Args:
+            blocked_issue_id: Issue that was blocked
+            blocker_issue_id: Issue that was doing the blocking
+
+        Returns:
+            Tuple of (success, message)
+        """
+        # Resolve IDs
+        resolved_blocked = self._resolve_issue_id(blocked_issue_id)
+        resolved_blocker = self._resolve_issue_id(blocker_issue_id)
+
+        if not resolved_blocked:
+            return False, f"Issue '{blocked_issue_id}' not found"
+        if not resolved_blocker:
+            return False, f"Issue '{blocker_issue_id}' not found"
+
+        # Load both issues
+        blocked_issue = self.load(resolved_blocked)
+        blocker_issue = self.load(resolved_blocker)
+
+        if not blocked_issue or not blocker_issue:
+            return False, "Failed to load issues"
+
+        # Remove the dependency relationships
+        blocked_issue.remove_blocked_by(resolved_blocker)
+        blocker_issue.remove_blocks(resolved_blocked)
+
+        # Save both issues
+        self.save(blocked_issue)
+        self.save(blocker_issue)
+
+        return True, "Dependency removed"
+
+    def get_blocking_issues(self, issue_id: str) -> list[Issue]:
+        """Get all issues that are blocking a given issue.
+
+        Args:
+            issue_id: Issue to check blockers for
+
+        Returns:
+            List of issues that block the given issue
+        """
+        issue = self.load(issue_id)
+        if not issue:
+            return []
+
+        blockers = []
+        for blocker_id in issue.blocked_by:
+            blocker = self.load(blocker_id)
+            if blocker:
+                blockers.append(blocker)
+        return blockers
+
+    def get_blocked_issues(self, issue_id: str) -> list[Issue]:
+        """Get all issues that are blocked by a given issue.
+
+        Args:
+            issue_id: Issue to check what it blocks
+
+        Returns:
+            List of issues blocked by the given issue
+        """
+        issue = self.load(issue_id)
+        if not issue:
+            return []
+
+        blocked = []
+        for blocked_id in issue.blocks:
+            blocked_issue = self.load(blocked_id)
+            if blocked_issue:
+                blocked.append(blocked_issue)
+        return blocked
+
+    def get_open_blockers(self, issue_id: str) -> list[Issue]:
+        """Get open issues that are blocking a given issue.
+
+        Args:
+            issue_id: Issue to check blockers for
+
+        Returns:
+            List of open issues that block the given issue
+        """
+        return [i for i in self.get_blocking_issues(issue_id) if i.status == "open"]
+
+    def get_open_blocked(self, issue_id: str) -> list[Issue]:
+        """Get open issues that are blocked by a given issue.
+
+        Args:
+            issue_id: Issue to check what it blocks
+
+        Returns:
+            List of open issues blocked by the given issue
+        """
+        return [i for i in self.get_blocked_issues(issue_id) if i.status == "open"]

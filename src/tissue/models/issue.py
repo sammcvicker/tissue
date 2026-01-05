@@ -60,6 +60,8 @@ class Issue(BaseModel):
     assignees: list[str] = Field(default_factory=list, description="Assigned users")
     labels: list[str] = Field(default_factory=list, description="Label names")
     milestone: str | None = Field(default=None, description="Milestone name")
+    blocked_by: list[str] = Field(default_factory=list, description="Issues blocking this one")
+    blocks: list[str] = Field(default_factory=list, description="Issues blocked by this one")
     created_at: datetime = Field(default_factory=utc_now, description="Creation timestamp")
     updated_at: datetime = Field(default_factory=utc_now, description="Last update timestamp")
     closed_at: datetime | None = Field(default=None, description="Close timestamp")
@@ -76,6 +78,8 @@ class Issue(BaseModel):
                 "assignees": ["dev@example.com"],
                 "labels": ["bug", "priority:high"],
                 "milestone": "v1.0",
+                "blocked_by": [],
+                "blocks": [],
                 "created_at": "2025-01-01T00:00:00Z",
                 "updated_at": "2025-01-01T00:00:00Z",
                 "closed_at": None,
@@ -124,6 +128,35 @@ class Issue(BaseModel):
         if assignee in self.assignees:
             self.assignees.remove(assignee)
             self.updated_at = utc_now()
+
+    def add_blocked_by(self, issue_id: str) -> None:
+        """Add a blocking dependency (this issue is blocked by issue_id)."""
+        if issue_id not in self.blocked_by:
+            self.blocked_by.append(issue_id)
+            self.updated_at = utc_now()
+
+    def remove_blocked_by(self, issue_id: str) -> None:
+        """Remove a blocking dependency."""
+        if issue_id in self.blocked_by:
+            self.blocked_by.remove(issue_id)
+            self.updated_at = utc_now()
+
+    def add_blocks(self, issue_id: str) -> None:
+        """Add an issue that this one blocks."""
+        if issue_id not in self.blocks:
+            self.blocks.append(issue_id)
+            self.updated_at = utc_now()
+
+    def remove_blocks(self, issue_id: str) -> None:
+        """Remove an issue that this one blocks."""
+        if issue_id in self.blocks:
+            self.blocks.remove(issue_id)
+            self.updated_at = utc_now()
+
+    @property
+    def is_blocked(self) -> bool:
+        """Check if this issue has any open blockers."""
+        return len(self.blocked_by) > 0
 
     @staticmethod
     def generate_id(title: str, author: str, body: str = "") -> str:

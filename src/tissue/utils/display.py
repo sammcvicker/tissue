@@ -196,12 +196,19 @@ def create_milestones_table(
     return table
 
 
-def display_issue_detail(issue: Issue, config: Config | None = None) -> None:
+def display_issue_detail(
+    issue: Issue,
+    config: Config | None = None,
+    blocking_issues: list[Issue] | None = None,
+    blocked_issues: list[Issue] | None = None,
+) -> None:
     """Display detailed view of an issue.
 
     Args:
         issue: Issue to display
         config: Optional config (loads from storage if not provided)
+        blocking_issues: List of issues blocking this one (optional, for display)
+        blocked_issues: List of issues blocked by this one (optional, for display)
     """
     # Import here to avoid circular import
     from tissue.utils.hash import short_hash
@@ -233,6 +240,33 @@ def display_issue_detail(issue: Issue, config: Config | None = None) -> None:
     if issue.assignees:
         assignees_str = ", ".join(issue.assignees)
         console.print(f"Assignees: {assignees_str}")
+
+    # Dependencies
+    if blocking_issues:
+        console.print("\n[bold red]Blocked by:[/bold red]")
+        for blocker in blocking_issues:
+            status_color = "green" if blocker.status == "open" else "dim"
+            console.print(
+                f"  • [{status_color}]#{short_hash(blocker.id)}[/{status_color}] {blocker.title}"
+            )
+    elif issue.blocked_by:
+        # Show IDs if we don't have the full issue objects
+        console.print("\n[bold red]Blocked by:[/bold red]")
+        for blocker_id in issue.blocked_by:
+            console.print(f"  • #{short_hash(blocker_id)}")
+
+    if blocked_issues:
+        console.print("\n[bold yellow]Blocks:[/bold yellow]")
+        for blocked in blocked_issues:
+            status_color = "green" if blocked.status == "open" else "dim"
+            console.print(
+                f"  • [{status_color}]#{short_hash(blocked.id)}[/{status_color}] {blocked.title}"
+            )
+    elif issue.blocks:
+        # Show IDs if we don't have the full issue objects
+        console.print("\n[bold yellow]Blocks:[/bold yellow]")
+        for blocked_id in issue.blocks:
+            console.print(f"  • #{short_hash(blocked_id)}")
 
     # Timestamps
     console.print(f"\nCreated: {format_time(issue.created_at, display.date_format)}")
