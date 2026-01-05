@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Issue templates for streamlined issue creation (#63ce7029)
+  - Create reusable templates with `tissue template create <name>`
+  - Templates support default labels, assignees, milestone, title prefix, and body
+  - Use templates when creating issues: `tissue create --template bug-report`
+  - Template values merge with command-line options (CLI takes precedence)
+  - Manage templates: `tissue template list`, `show`, `edit`, `delete`
+  - Templates stored as Markdown with YAML frontmatter in `.tissue/templates/`
+  - JSON output support for all template commands
+  - Shell completion for template names
+  - 29 comprehensive tests for template functionality
+  - Added PyYAML dependency for frontmatter parsing
 - Issue dependencies and blocking relationships (#11)
   - Track which issues block other issues with `--blocked-by` and `--blocks` options
   - Edit dependencies: `tissue edit <id> --blocked-by <blocker-id>`
@@ -193,7 +204,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Project Status
 
-**Current Focus:** v0.3.0 - Search & Discovery
+**Current Focus:** v0.4.0 - Templates & Bulk Operations
+
+**Completed: v0.3.0** (Search & Discovery)
+- ✅ Full-text search across issues and comments (#2)
+- ✅ Bash/zsh/fish completion scripts (#18)
+- ✅ Issue dependencies (#11)
+- ✅ Configuration preferences (#14)
 
 **Completed: v0.2.0** (Hash-based IDs & Merge Safety)
 - ✅ Replace auto-incrementing IDs with content hashes (#1)
@@ -202,14 +219,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ✅ Fix subdirectory path resolution (#20)
 - ✅ Add atomic file writes (#17)
 
-**Next Milestone:** v0.3.0
-- ✅ Full-text search across issues and comments (#2)
-- ✅ Bash/zsh/fish completion scripts (#18)
-- Issue dependencies (#11)
-- Configuration preferences (#14)
+**Next Milestone:** v0.4.0
+- ✅ Issue templates (#63ce7029)
+- Bulk operations (#1d56a2b6)
+- Git hooks integration (#d793f3bd)
+- Import/Export functionality (#9ef99139, #eb744770)
 
 **Future Milestones:**
-- v0.4.0: Templates & Bulk Operations
 - v1.0.0: Production Ready
 
 ---

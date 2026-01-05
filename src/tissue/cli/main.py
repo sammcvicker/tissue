@@ -19,6 +19,7 @@ from tissue.cli.issue import issue_group
 from tissue.cli.label import label_group
 from tissue.cli.migrate import migrate_to_hash_ids
 from tissue.cli.milestone import milestone_group
+from tissue.cli.template import complete_template_names, template_group
 from tissue.search import SearchResult, get_context_snippet, search_issues
 from tissue.storage.config import ConfigStorage
 from tissue.storage.issue import IssueStorage
@@ -68,6 +69,7 @@ def init(author: str, tissue_dir: str) -> None:
 cli.add_command(issue_group, name="issue")
 cli.add_command(label_group, name="label")
 cli.add_command(milestone_group, name="milestone")
+cli.add_command(template_group, name="template")
 cli.add_command(config_group, name="config")
 cli.add_command(migrate_to_hash_ids, name="migrate")
 cli.add_command(completion_cmd, name="completion")
@@ -258,19 +260,33 @@ def list_issues(
 
 
 @cli.command(name="create")
-@click.option("--title", prompt=True, help="Issue title")
+@click.option("--title", help="Issue title")
 @click.option("--body", help="Issue body")
 @click.option("--label", multiple=True, shell_complete=complete_labels, help="Add label")
 @click.option("--milestone", shell_complete=complete_milestones, help="Set milestone")
 @click.option("--assignee", multiple=True, help="Add assignee")
+@click.option("--template", "-t", shell_complete=complete_template_names, help="Use template")
 def create_issue(
-    title: str, body: str | None, label: tuple[str], milestone: str | None, assignee: tuple[str]
+    title: str | None,
+    body: str | None,
+    label: tuple[str],
+    milestone: str | None,
+    assignee: tuple[str],
+    template: str | None,
 ) -> None:
     """Create a new issue (alias for 'tissue issue create')."""
     from tissue.cli.issue import create
 
     ctx = click.get_current_context()
-    ctx.invoke(create, title=title, body=body, label=label, milestone=milestone, assignee=assignee)
+    ctx.invoke(
+        create,
+        title=title,
+        body=body,
+        label=label,
+        milestone=milestone,
+        assignee=assignee,
+        template=template,
+    )
 
 
 @cli.command(name="view")
