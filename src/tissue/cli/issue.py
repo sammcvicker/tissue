@@ -186,6 +186,15 @@ def view(issue_id: str, output_json: bool) -> None:
         display_issue_detail(issue)
 
 
+@issue_group.command(name="show", hidden=True)
+@click.argument("issue_id", type=str, shell_complete=complete_issue_ids)
+@click.option("--json", "output_json", is_flag=True, help="Output raw JSON")
+@click.pass_context
+def show(ctx: click.Context, issue_id: str, output_json: bool) -> None:
+    """Alias for 'view' command."""
+    ctx.invoke(view, issue_id=issue_id, output_json=output_json)
+
+
 def _apply_issue_updates(
     issue: Issue,
     title: str | None,

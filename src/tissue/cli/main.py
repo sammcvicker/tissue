@@ -278,6 +278,17 @@ def view_issue(issue_id: str, output_json: bool) -> None:
     ctx.invoke(view, issue_id=issue_id, output_json=output_json)
 
 
+@cli.command(name="show", hidden=True)
+@click.argument("issue_id", type=str, shell_complete=complete_issue_ids)
+@click.option("--json", "output_json", is_flag=True, help="Output raw JSON")
+def show_issue(issue_id: str, output_json: bool) -> None:
+    """Alias for 'view' command."""
+    from tissue.cli.issue import view
+
+    ctx = click.get_current_context()
+    ctx.invoke(view, issue_id=issue_id, output_json=output_json)
+
+
 @cli.command(name="edit")
 @click.argument("issue_id", type=str, shell_complete=complete_issue_ids)
 @click.option("--title", help="Update title")
