@@ -89,8 +89,8 @@ class TestCompletionCommand:
 
         assert result.exit_code == 0
         assert "_TISSUE_COMPLETE" in result.output
-        assert "complete -o default" in result.output
-        assert "bash" in result.output.lower()
+        assert "_tissue_completion" in result.output
+        assert "complete" in result.output
 
     def test_completion_zsh(self) -> None:
         """Test generating zsh completion script."""
