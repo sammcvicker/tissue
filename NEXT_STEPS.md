@@ -47,11 +47,19 @@
    - Dynamic completion for issue IDs, labels, and milestones
    - Title/description hints in completion suggestions
    - 17 comprehensive tests added
-   - 107 total tests passing
 
-## Current State (Last Updated: 2026-01-04)
+9. ✅ **Issue #14: Configuration preferences** - COMPLETED (v0.3.0)
+   - New `tissue config list/get/set` commands
+   - Display settings: date_format, color_output, max_title_length, table_style
+   - Nested key support with dot notation (e.g., display.date_format)
+   - Respects NO_COLOR environment variable
+   - 11 comprehensive tests added
+   - 118 total tests passing
+
+## Current State (Last Updated: 2026-01-05)
 
 ### What's Working
+- ✅ Configuration preferences for display customization (#14)
 - ✅ Shell completion for Bash/Zsh/Fish (#18)
 - ✅ Full-text search with AND/OR/phrase support (#2)
 - ✅ Hash-based IDs for conflict-free merging (#1)
@@ -70,7 +78,7 @@
 - ✅ Comprehensive CLI integration tests (#5)
 - ✅ CI/CD workflows (#19)
 - ✅ Development tooling with ruff, pytest-cov, and radon
-- ✅ 68 tests passing, mypy strict, ruff clean
+- ✅ 118 tests passing, mypy strict, ruff clean
 
 ### What's Broken
 - No critical bugs currently open!
@@ -78,8 +86,8 @@
 ### What's Missing (v0.3.0 target)
 - ✅ Search functionality (#2) - COMPLETED
 - ✅ Bash/zsh/fish completion scripts (#18) - COMPLETED
+- ✅ Configuration preferences (#14) - COMPLETED
 - ⬜ Issue dependencies (#11)
-- ⬜ Configuration preferences (#14)
 
 ## Milestone Status
 
@@ -90,10 +98,11 @@
 - ✅ Issue #20: Subdirectory path fix
 
 ### v0.3.0 - Search & Discovery (Due: 2025-03-15)
-**Status:** In progress (2 completed, 2 open issues)
+**Status:** In progress (3 completed, 1 open issue)
 - ✅ Full-text search (#2) - COMPLETED
 - ✅ Shell completion (#18) - COMPLETED
-Major features remaining: dependencies, configuration
+- ✅ Configuration preferences (#14) - COMPLETED
+Major feature remaining: dependencies
 
 ### v0.4.0 - Templates & Bulk Operations (Due: 2025-04-30)
 **Status:** Not started (5 open issues)
@@ -162,74 +171,44 @@ Focus: testing, documentation, data integrity
    - Dynamic vs static completion scripts?
    - Where to install completion files?
 
-3. **Configuration (#14)**:
-   - What preferences to support?
-   - Per-project vs global config?
-   - Config file format?
-
 ## Context for Next Session
 
-**Just completed:** Issue #19 (CI/CD workflows and development tooling)
-- Created comprehensive GitHub Actions workflows for CI/CD:
-  - Test & Lint workflow: pytest, mypy, ruff, radon on every push/PR
-  - Release workflow: automated PyPI publishing on version tags
-  - Dependabot: weekly dependency updates for Python and GitHub Actions
-- Added development tooling configuration:
-  - pytest-cov for coverage reporting (current: 76%, target: 80%)
-  - ruff for fast linting and formatting (configured with strict rules)
-  - radon for cyclomatic complexity analysis
-  - All configured in pyproject.toml with sensible defaults
-- Code quality improvements:
-  - Fixed exception handling to use proper "raise ... from" syntax
-  - Removed ambiguous variable names and unused imports
-  - Applied ruff auto-formatting across entire codebase
-  - All code now passes ruff linting with zero errors
-- Documentation updates:
-  - Added CI badges to README (test status, coverage, Python version, license)
-  - Created comprehensive CONTRIBUTING.md guide
-  - Documented development setup, quality standards, and PR process
-  - Updated CHANGELOG.md with all changes
-- Quality metrics:
-  - ✅ 67 tests passing (50 unit + 17 integration)
-  - ✅ 76% test coverage
-  - ✅ Mypy strict mode: 23 files, 0 errors
-  - ✅ Ruff linting: 0 errors
-  - ✅ Average complexity: A (2.72)
-
-**Previous completions:**
-- Issue #5 (CLI integration tests) - 17 end-to-end tests, 67 total tests passing
-- Issue #9 (merge conflict resolution documentation) - Comprehensive MERGE_CONFLICTS.md guide
-- Issue #7 (type coverage and mypy strict mode) - Full type safety with zero errors
-- Issue #6 (complexity reduction) - Refactored edit functions, improved from C to A complexity
-- Issue #12 (JSON output) - Added --json flag to all list commands
-- Issue #16 (handle corrupted JSON) - Graceful error handling with helpful messages
-- Issue #17 (atomic file writes) - Write-then-rename pattern with fsync
-- Issue #20 (subdirectory path fix) - All commands work from any subdirectory
-
-The repository has:
-- Full issue tracking initialized (20 issues, 4 milestones, 8 labels)
-- Working implementation of core features with data integrity guarantees
-- Robust atomic file writes preventing corruption
-- Graceful error handling with helpful recovery suggestions
-- JSON output for automation and scripting
-- Type safety with mypy strict mode
-- Low cyclomatic complexity (average A rating)
-- 67 comprehensive tests (50 unit + 17 integration) with 76% coverage
-- CI/CD workflows for automated testing and releases
-- Clear roadmap through v1.0.0
-
-**Just completed:** Issue #18 (shell completion)
-- Implemented `tissue completion <shell>` command for Bash/Zsh/Fish
-- Dynamic completion for issue IDs with title hints
-- Dynamic completion for labels and milestones
-- All issue-related commands support tab completion
-- 17 comprehensive tests added, 107 total tests passing
+**Just completed:** Issue #14 (configuration preferences)
+- Added `tissue config list/get/set` commands for display customization
+- DisplaySettings model with validation for date_format, color_output, max_title_length, table_style
+- Nested key support with dot notation (e.g., display.date_format)
+- format_time() function respects configured date format across all displays
+- NO_COLOR environment variable respected for accessibility
+- 11 comprehensive tests added, 118 total tests passing
 - Documentation updated (README, CHANGELOG)
 
+**Previous completions:**
+- Issue #18 (shell completion) - Bash/Zsh/Fish completion scripts
+- Issue #2 (full-text search) - Search across titles, bodies, comments
+- Issue #5 (CLI integration tests) - 17 end-to-end tests
+- Issue #9 (merge conflict resolution documentation) - Comprehensive guide
+- Issue #7 (type coverage and mypy strict mode) - Full type safety
+- Issue #6 (complexity reduction) - Improved from C to A complexity
+- Issue #12 (JSON output) - Added --json flag to all list commands
+- Issue #16 (handle corrupted JSON) - Graceful error handling
+- Issue #17 (atomic file writes) - Write-then-rename pattern
+- Issue #20 (subdirectory path fix) - All commands work from anywhere
+
+The repository has:
+- Full issue tracking (20 issues, 4 milestones, 8 labels)
+- Working implementation of core features with data integrity
+- Customizable display preferences (date format, colors, tables)
+- Full-text search with AND/OR/phrase support
+- Shell completion for Bash/Zsh/Fish
+- Hash-based IDs for conflict-free merging
+- Type safety with mypy strict mode
+- Low cyclomatic complexity (average A rating)
+- 118 comprehensive tests, mypy strict, ruff clean
+- CI/CD workflows for automated testing
+
 **Best starting points for next session:**
-- Issue #11 (issue dependencies) - major feature for v0.3.0
-- Issue #14 (configuration preferences) - enhances user experience
-- Issue #15 (performance documentation) - good next step for v1.0.0
+- Issue #11 (issue dependencies) - last major feature for v0.3.0
+- Issue #15 (performance documentation) - good for v1.0.0
 
 ## Remember
 
