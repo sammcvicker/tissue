@@ -11,7 +11,7 @@
     "title": "v0.3.0 - Search & Discovery",
     "description": "Add full-text search across issues and comments",
     "due_date": "2025-03-15T00:00:00",
-    "status": "open"
+    "status": "closed"
   },
   {
     "name": "v0.4.0",
