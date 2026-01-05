@@ -1,6 +1,10 @@
 """Time and date utilities."""
 
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from tissue.models.config import DateFormat
 
 
 def relative_time(dt: datetime) -> str:
@@ -59,3 +63,29 @@ def format_datetime(dt: datetime | None, show_relative: bool = True) -> str:
         formatted += f" ({relative_time(dt)})"
 
     return formatted
+
+
+def format_time(dt: datetime, date_format: "DateFormat | None" = None) -> str:
+    """Format a datetime according to the specified format.
+
+    Args:
+        dt: Datetime to format
+        date_format: Format to use (relative, absolute, iso). If None, uses relative.
+
+    Returns:
+        Formatted datetime string
+    """
+    from tissue.models.config import DateFormat
+
+    if date_format is None:
+        date_format = DateFormat.RELATIVE
+
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=UTC)
+
+    if date_format == DateFormat.RELATIVE:
+        return relative_time(dt)
+    elif date_format == DateFormat.ABSOLUTE:
+        return dt.strftime("%Y-%m-%d %H:%M")
+    else:  # DateFormat.ISO
+        return dt.isoformat()

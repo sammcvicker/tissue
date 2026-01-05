@@ -1,22 +1,89 @@
 """Display utilities using Rich."""
 
+import os
+
+from rich.box import MINIMAL, ROUNDED, SIMPLE, SQUARE, Box
 from rich.console import Console
 from rich.markdown import Markdown
 from rich.table import Table
 
+from tissue.models.config import Config, DisplaySettings
 from tissue.models.issue import Issue
 from tissue.models.label import Label
 from tissue.models.milestone import Milestone
-from tissue.utils.time import relative_time
+from tissue.utils.time import format_time
+
+
+def _get_display_config() -> DisplaySettings:
+    """Get display settings from config, with fallback to defaults.
+
+    Returns:
+        DisplaySettings from config or default settings
+    """
+    try:
+        from tissue.storage.config import ConfigStorage
+
+        storage = ConfigStorage()
+        return storage.load().display
+    except FileNotFoundError:
+        return DisplaySettings()
+
+
+def _get_console() -> Console:
+    """Get a console configured with display settings.
+
+    Returns:
+        Configured Rich Console
+    """
+    config = _get_display_config()
+    # Respect NO_COLOR environment variable
+    no_color = os.environ.get("NO_COLOR") is not None
+    force_terminal = None if config.color_output and not no_color else False
+    return Console(force_terminal=force_terminal, no_color=no_color or not config.color_output)
+
+
+def _get_table_box(style: str) -> Box:
+    """Get Rich Box style from config string.
+
+    Args:
+        style: Table style name
+
+    Returns:
+        Rich Box style
+    """
+    styles: dict[str, Box] = {
+        "rounded": ROUNDED,
+        "square": SQUARE,
+        "minimal": MINIMAL,
+        "simple": SIMPLE,
+    }
+    return styles.get(style, ROUNDED)
+
+
+def _truncate_title(title: str, max_length: int) -> str:
+    """Truncate title to max length with ellipsis.
+
+    Args:
+        title: Title to truncate
+        max_length: Maximum length
+
+    Returns:
+        Truncated title
+    """
+    if len(title) <= max_length:
+        return title
+    return title[: max_length - 1] + "…"
+
 
 console = Console()
 
 
-def create_issues_table(issues: list[Issue]) -> Table:
+def create_issues_table(issues: list[Issue], config: Config | None = None) -> Table:
     """Create a Rich table for displaying issues.
 
     Args:
         issues: List of issues to display
+        config: Optional config (loads from storage if not provided)
 
     Returns:
         Formatted Rich table
@@ -24,7 +91,10 @@ def create_issues_table(issues: list[Issue]) -> Table:
     # Import here to avoid circular import
     from tissue.utils.hash import short_hash
 
-    table = Table(title="Issues")
+    display = config.display if config else _get_display_config()
+    box_style = _get_table_box(display.table_style)
+
+    table = Table(title="Issues", box=box_style)
     table.add_column("ID", justify="right", style="cyan")
     table.add_column("Title", style="white")
     table.add_column("Status", justify="center")
@@ -40,11 +110,12 @@ def create_issues_table(issues: list[Issue]) -> Table:
         labels = ", ".join(issue.labels) if issue.labels else "-"
         milestone = issue.milestone or "-"
         assignees = ", ".join(issue.assignees) if issue.assignees else "-"
-        updated = relative_time(issue.updated_at)
+        updated = format_time(issue.updated_at, display.date_format)
+        title = _truncate_title(issue.title, display.max_title_length)
 
         table.add_row(
             short_hash(issue.id),
-            issue.title,
+            title,
             status,
             labels,
             milestone,
@@ -55,16 +126,20 @@ def create_issues_table(issues: list[Issue]) -> Table:
     return table
 
 
-def create_labels_table(labels: list[Label]) -> Table:
+def create_labels_table(labels: list[Label], config: Config | None = None) -> Table:
     """Create a Rich table for displaying labels.
 
     Args:
         labels: List of labels to display
+        config: Optional config (loads from storage if not provided)
 
     Returns:
         Formatted Rich table
     """
-    table = Table(title="Labels")
+    display = config.display if config else _get_display_config()
+    box_style = _get_table_box(display.table_style)
+
+    table = Table(title="Labels", box=box_style)
     table.add_column("Name", style="bold")
     table.add_column("Description")
     table.add_column("Color", justify="center")
@@ -78,18 +153,24 @@ def create_labels_table(labels: list[Label]) -> Table:
 
 
 def create_milestones_table(
-    milestones: list[Milestone], issue_counts: dict[str, int] | None = None
+    milestones: list[Milestone],
+    issue_counts: dict[str, int] | None = None,
+    config: Config | None = None,
 ) -> Table:
     """Create a Rich table for displaying milestones.
 
     Args:
         milestones: List of milestones to display
         issue_counts: Optional dict mapping milestone names to open issue counts
+        config: Optional config (loads from storage if not provided)
 
     Returns:
         Formatted Rich table
     """
-    table = Table(title="Milestones")
+    display = config.display if config else _get_display_config()
+    box_style = _get_table_box(display.table_style)
+
+    table = Table(title="Milestones", box=box_style)
     table.add_column("Name", style="bold")
     table.add_column("Title")
     table.add_column("Due Date", style="yellow")
@@ -115,18 +196,23 @@ def create_milestones_table(
     return table
 
 
-def display_issue_detail(issue: Issue) -> None:
+def display_issue_detail(issue: Issue, config: Config | None = None) -> None:
     """Display detailed view of an issue.
 
     Args:
         issue: Issue to display
+        config: Optional config (loads from storage if not provided)
     """
     # Import here to avoid circular import
     from tissue.utils.hash import short_hash
 
+    display = config.display if config else _get_display_config()
+
     console.print(f"\n[bold cyan]Issue #{short_hash(issue.id)}[/bold cyan]: {issue.title}")
     console.print(f"[dim]ID: {issue.id}[/dim]")
-    console.print(f"[dim]Created by {issue.author} {relative_time(issue.created_at)}[/dim]\n")
+    console.print(
+        f"[dim]Created by {issue.author} {format_time(issue.created_at, display.date_format)}[/dim]\n"
+    )
 
     # Status
     status_style = "green" if issue.status == "open" else "red"
@@ -149,10 +235,10 @@ def display_issue_detail(issue: Issue) -> None:
         console.print(f"Assignees: {assignees_str}")
 
     # Timestamps
-    console.print(f"\nCreated: {relative_time(issue.created_at)}")
-    console.print(f"Updated: {relative_time(issue.updated_at)}")
+    console.print(f"\nCreated: {format_time(issue.created_at, display.date_format)}")
+    console.print(f"Updated: {format_time(issue.updated_at, display.date_format)}")
     if issue.closed_at:
-        console.print(f"Closed: {relative_time(issue.closed_at)}")
+        console.print(f"Closed: {format_time(issue.closed_at, display.date_format)}")
 
     # Body
     if issue.body:
@@ -164,7 +250,8 @@ def display_issue_detail(issue: Issue) -> None:
         console.print(f"\n[bold]Comments ({len(issue.comments)}):[/bold]\n")
         for comment in issue.comments:
             console.print(
-                f"[bold]{comment.author}[/bold] commented {relative_time(comment.created_at)}:"
+                f"[bold]{comment.author}[/bold] commented "
+                f"{format_time(comment.created_at, display.date_format)}:"
             )
             console.print(Markdown(comment.body))
             console.print()

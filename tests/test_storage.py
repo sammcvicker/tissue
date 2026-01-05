@@ -51,6 +51,58 @@ class TestConfigStorage:
         assert config.author == ""
         assert config.tissue_dir == temp_tissue_dir
 
+    def test_get_nested_key(self, temp_tissue_dir):
+        """Test getting a nested config key."""
+        storage = ConfigStorage(temp_tissue_dir)
+        storage.load()  # Create default config
+
+        # Test nested key access
+        value = storage.get("display.date_format")
+        assert value == "relative"
+
+        value = storage.get("display.color_output")
+        assert value is True
+
+        value = storage.get("display.max_title_length")
+        assert value == 50
+
+    def test_set_nested_key(self, temp_tissue_dir):
+        """Test setting a nested config key."""
+        storage = ConfigStorage(temp_tissue_dir)
+        storage.load()  # Create default config
+
+        # Set nested key
+        storage.set("display.date_format", "absolute")
+        assert storage.get("display.date_format") == "absolute"
+
+        storage.set("display.color_output", "false")
+        assert storage.get("display.color_output") is False
+
+        storage.set("display.max_title_length", "80")
+        assert storage.get("display.max_title_length") == 80
+
+    def test_set_invalid_value(self, temp_tissue_dir):
+        """Test setting an invalid config value."""
+        import pytest
+
+        storage = ConfigStorage(temp_tissue_dir)
+        storage.load()
+
+        with pytest.raises(ValueError):
+            storage.set("display.date_format", "invalid")
+
+    def test_get_all_keys(self, temp_tissue_dir):
+        """Test getting all config keys."""
+        storage = ConfigStorage(temp_tissue_dir)
+        keys = storage.get_all_keys()
+
+        assert "author" in keys
+        assert "tissue_dir" in keys
+        assert "display.date_format" in keys
+        assert "display.color_output" in keys
+        assert "display.max_title_length" in keys
+        assert "display.table_style" in keys
+
 
 class TestIssueStorage:
     """Test IssueStorage."""

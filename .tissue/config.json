@@ -1,4 +1,10 @@
 {
   "author": "sammcvicker@protonmail.com",
-  "tissue_dir": ".tissue"
+  "tissue_dir": ".tissue",
+  "display": {
+    "date_format": "relative",
+    "color_output": true,
+    "max_title_length": 50,
+    "table_style": "rounded"
+  }
 }
