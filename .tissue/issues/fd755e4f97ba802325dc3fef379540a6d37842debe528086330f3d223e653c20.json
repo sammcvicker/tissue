@@ -2,7 +2,7 @@
   "id": "fd755e4f97ba802325dc3fef379540a6d37842debe528086330f3d223e653c20",
   "title": "Add configuration for custom date formats and display preferences",
   "body": "**Feature:**\nAllow users to customize display formats and preferences.\n\n**Configuration Options:**\n```json\n{\n  \"display\": {\n    \"date_format\": \"relative\",  // \"relative\", \"absolute\", \"iso\"\n    \"color_output\": true,\n    \"table_style\": \"rounded\",\n    \"max_title_length\": 50,\n    \"timezone\": \"UTC\"\n  }\n}\n```\n\n**Date Format Options:**\n- **relative**: \"2 days ago\" (current default)\n- **absolute**: \"2025-01-02 14:30\"\n- **iso**: \"2025-01-02T14:30:00Z\"\n- **custom**: User-provided strftime format\n\n**Commands:**\n```bash\ntissue config set display.date_format absolute\ntissue config set display.color_output false\ntissue config get display\n```\n\n**Implementation:**\n- Store in `.tissue/config.json`\n- Load config in display utilities\n- Respect NO_COLOR environment variable\n- Add `--format` flag to override config per-command\n\n**Benefits:**\n- Better accessibility (disable colors)\n- Personal preference\n- CI/CD friendly output\n- International date formats\n\n**Files to Modify:**\n- src/tissue/utils/display.py\n- src/tissue/utils/time.py\n- src/tissue/models/config.py\n- src/tissue/storage/config.py",
-  "status": "open",
+  "status": "closed",
   "author": "sammcvicker@protonmail.com",
   "assignees": [],
   "labels": [
@@ -11,7 +11,15 @@
   ],
   "milestone": "v0.3.0",
   "created_at": "2025-11-04T16:30:43.123831Z",
-  "updated_at": "2025-11-04T16:30:43.123976Z",
-  "closed_at": null,
-  "comments": []
+  "updated_at": "2026-01-05T13:41:29.902626Z",
+  "closed_at": "2026-01-05T13:41:29.902623Z",
+  "comments": [
+    {
+      "id": "c64d0677ee213092ce2fd0761decec052a20e2d0ad84d6033dc41dda8159f2dc",
+      "author": "sammcvicker@protonmail.com",
+      "body": "Implemented in 6638c9f. Configuration preferences now support: date_format (relative/absolute/iso), color_output, max_title_length, and table_style.",
+      "created_at": "2026-01-05T13:41:29.902602Z",
+      "updated_at": "2026-01-05T13:41:29.902603Z"
+    }
+  ]
 }
