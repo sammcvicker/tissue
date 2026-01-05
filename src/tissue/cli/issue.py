@@ -121,6 +121,8 @@ def create(
 @click.option("--label", multiple=True, shell_complete=complete_labels, help="Filter by label")
 @click.option("--milestone", shell_complete=complete_milestones, help="Filter by milestone")
 @click.option("--assignee", help="Filter by assignee")
+@click.option("--blocked", is_flag=True, help="Show only blocked issues")
+@click.option("--unblocked", is_flag=True, help="Show only unblocked issues")
 @click.option(
     "--sort", type=click.Choice(["id", "created", "updated"]), default="id", help="Sort order"
 )
@@ -131,12 +133,21 @@ def list_cmd(
     label: tuple[str],
     milestone: str | None,
     assignee: str | None,
+    blocked: bool,
+    unblocked: bool,
     sort: str,
     reverse: bool,
     output_json: bool,
 ) -> None:
     """List issues."""
     issue_storage = IssueStorage()
+
+    # Determine blocked filter
+    blocked_filter: bool | None = None
+    if blocked:
+        blocked_filter = True
+    elif unblocked:
+        blocked_filter = False
 
     # Filter issues
     filter_status = None if status == "all" else status
@@ -145,6 +156,7 @@ def list_cmd(
         labels=list(label) if label else None,
         milestone=milestone,
         assignee=assignee,
+        blocked=blocked_filter,
     )
 
     # Sort issues
@@ -183,7 +195,12 @@ def view(issue_id: str, output_json: bool) -> None:
     if output_json:
         print(json.dumps(issue.model_dump(mode="json"), indent=2, default=str))
     else:
-        display_issue_detail(issue)
+        # Fetch blocking/blocked issues for display
+        blocking_issues = issue_storage.get_blocking_issues(issue.id)
+        blocked_issues = issue_storage.get_blocked_issues(issue.id)
+        display_issue_detail(
+            issue, blocking_issues=blocking_issues, blocked_issues=blocked_issues
+        )
 
 
 @issue_group.command(name="show", hidden=True)
@@ -248,6 +265,10 @@ def _apply_issue_updates(
 @click.option("--milestone", shell_complete=complete_milestones, help="Set milestone (use empty string to clear)")
 @click.option("--add-assignee", multiple=True, help="Add assignee")
 @click.option("--remove-assignee", multiple=True, help="Remove assignee")
+@click.option("--blocked-by", multiple=True, shell_complete=complete_issue_ids, help="Add blocking issue")
+@click.option("--blocks", multiple=True, shell_complete=complete_issue_ids, help="Add issue that this blocks")
+@click.option("--remove-blocked-by", multiple=True, shell_complete=complete_issue_ids, help="Remove blocking issue")
+@click.option("--remove-blocks", multiple=True, shell_complete=complete_issue_ids, help="Remove blocked issue")
 def edit(
     issue_id: str,
     title: str | None,
@@ -257,6 +278,10 @@ def edit(
     milestone: str | None,
     add_assignee: tuple[str],
     remove_assignee: tuple[str],
+    blocked_by: tuple[str, ...],
+    blocks: tuple[str, ...],
+    remove_blocked_by: tuple[str, ...],
+    remove_blocks: tuple[str, ...],
 ) -> None:
     """Edit an issue (accepts short or full hash)."""
     issue_storage = IssueStorage()
@@ -275,17 +300,49 @@ def edit(
         issue, title, body, add_label, remove_label, milestone, add_assignee, remove_assignee
     )
 
-    # Save
+    # Save basic changes first
     issue_storage.save(issue)
 
     from tissue.utils.hash import short_hash
+
+    # Handle dependency additions
+    for blocker_id in blocked_by:
+        success, msg = issue_storage.add_dependency(issue.id, blocker_id)
+        if not success:
+            console.print(f"[yellow]Warning:[/yellow] {msg}")
+        else:
+            console.print(f"[dim]Added blocker #{short_hash(blocker_id)}[/dim]")
+
+    for blocked_id in blocks:
+        success, msg = issue_storage.add_dependency(blocked_id, issue.id)
+        if not success:
+            console.print(f"[yellow]Warning:[/yellow] {msg}")
+        else:
+            console.print(f"[dim]Now blocking #{short_hash(blocked_id)}[/dim]")
+
+    # Handle dependency removals
+    for blocker_id in remove_blocked_by:
+        success, msg = issue_storage.remove_dependency(issue.id, blocker_id)
+        if not success:
+            console.print(f"[yellow]Warning:[/yellow] {msg}")
+        else:
+            console.print(f"[dim]Removed blocker #{short_hash(blocker_id)}[/dim]")
+
+    for blocked_id in remove_blocks:
+        success, msg = issue_storage.remove_dependency(blocked_id, issue.id)
+        if not success:
+            console.print(f"[yellow]Warning:[/yellow] {msg}")
+        else:
+            console.print(f"[dim]No longer blocking #{short_hash(blocked_id)}[/dim]")
+
     console.print(f"[green]✓[/green] Updated issue #{short_hash(issue.id)}")
 
 
 @issue_group.command(name="close")
 @click.argument("issue_id", type=str, shell_complete=complete_issue_ids)
 @click.option("--comment", help="Add closing comment")
-def close(issue_id: str, comment: str | None) -> None:
+@click.option("--force", "-f", is_flag=True, help="Close even if this issue blocks other open issues")
+def close(issue_id: str, comment: str | None, force: bool) -> None:
     """Close an issue (accepts short or full hash)."""
     config_storage = ConfigStorage()
     config = config_storage.load()
@@ -302,6 +359,18 @@ def close(issue_id: str, comment: str | None) -> None:
         console.print(f"[yellow]Warning:[/yellow] Issue #{short_hash(issue.id)} is already closed")
         return
 
+    # Check if this issue blocks other open issues
+    open_blocked = issue_storage.get_open_blocked(issue.id)
+    if open_blocked and not force:
+        console.print(
+            f"[yellow]Warning:[/yellow] Issue #{short_hash(issue.id)} blocks "
+            f"{len(open_blocked)} open issue(s):"
+        )
+        for blocked in open_blocked:
+            console.print(f"  • #{short_hash(blocked.id)}: {blocked.title}")
+        console.print("\n[dim]Use --force to close anyway[/dim]")
+        raise click.Abort()
+
     # Add comment if provided
     if comment:
         comment_id = Comment.generate_id(author=config.author, body=comment)
@@ -315,6 +384,8 @@ def close(issue_id: str, comment: str | None) -> None:
     issue.close()
     issue_storage.save(issue)
     console.print(f"[green]✓[/green] Closed issue #{short_hash(issue.id)}")
+    if open_blocked:
+        console.print(f"[dim]Note: {len(open_blocked)} issue(s) were blocked by this issue[/dim]")
 
 
 @issue_group.command(name="reopen")

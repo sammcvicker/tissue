@@ -221,6 +221,8 @@ def search_cmd(
 @click.option("--label", multiple=True, shell_complete=complete_labels, help="Filter by label")
 @click.option("--milestone", shell_complete=complete_milestones, help="Filter by milestone")
 @click.option("--assignee", help="Filter by assignee")
+@click.option("--blocked", is_flag=True, help="Show only blocked issues")
+@click.option("--unblocked", is_flag=True, help="Show only unblocked issues")
 @click.option(
     "--sort", type=click.Choice(["id", "created", "updated"]), default="id", help="Sort order"
 )
@@ -231,6 +233,8 @@ def list_issues(
     label: tuple[str],
     milestone: str | None,
     assignee: str | None,
+    blocked: bool,
+    unblocked: bool,
     sort: str,
     reverse: bool,
     output_json: bool,
@@ -245,6 +249,8 @@ def list_issues(
         label=label,
         milestone=milestone,
         assignee=assignee,
+        blocked=blocked,
+        unblocked=unblocked,
         sort=sort,
         reverse=reverse,
         output_json=output_json,
@@ -300,6 +306,10 @@ def show_issue(issue_id: str, output_json: bool) -> None:
 )
 @click.option("--add-assignee", multiple=True, help="Add assignee")
 @click.option("--remove-assignee", multiple=True, help="Remove assignee")
+@click.option("--blocked-by", multiple=True, shell_complete=complete_issue_ids, help="Add blocking issue")
+@click.option("--blocks", multiple=True, shell_complete=complete_issue_ids, help="Add issue that this blocks")
+@click.option("--remove-blocked-by", multiple=True, shell_complete=complete_issue_ids, help="Remove blocking issue")
+@click.option("--remove-blocks", multiple=True, shell_complete=complete_issue_ids, help="Remove blocked issue")
 def edit_issue(
     issue_id: str,
     title: str | None,
@@ -309,6 +319,10 @@ def edit_issue(
     milestone: str | None,
     add_assignee: tuple[str],
     remove_assignee: tuple[str],
+    blocked_by: tuple[str, ...],
+    blocks: tuple[str, ...],
+    remove_blocked_by: tuple[str, ...],
+    remove_blocks: tuple[str, ...],
 ) -> None:
     """Edit an issue (alias for 'tissue issue edit')."""
     from tissue.cli.issue import edit
@@ -324,18 +338,23 @@ def edit_issue(
         milestone=milestone,
         add_assignee=add_assignee,
         remove_assignee=remove_assignee,
+        blocked_by=blocked_by,
+        blocks=blocks,
+        remove_blocked_by=remove_blocked_by,
+        remove_blocks=remove_blocks,
     )
 
 
 @cli.command(name="close")
 @click.argument("issue_id", type=str, shell_complete=complete_issue_ids)
 @click.option("--comment", help="Add closing comment")
-def close_issue(issue_id: str, comment: str | None) -> None:
+@click.option("--force", "-f", is_flag=True, help="Close even if this issue blocks other open issues")
+def close_issue(issue_id: str, comment: str | None, force: bool) -> None:
     """Close an issue (alias for 'tissue issue close')."""
     from tissue.cli.issue import close
 
     ctx = click.get_current_context()
-    ctx.invoke(close, issue_id=issue_id, comment=comment)
+    ctx.invoke(close, issue_id=issue_id, comment=comment, force=force)
 
 
 @cli.command(name="reopen")

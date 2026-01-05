@@ -123,6 +123,47 @@ tissue milestone list
 tissue milestone close v1.0
 ```
 
+### Issue Dependencies
+
+Track blocking relationships between issues:
+
+```bash
+# Issue a1b2 is blocked by issue c3d4
+tissue edit a1b2 --blocked-by c3d4
+
+# Issue a1b2 blocks issue e5f6
+tissue edit a1b2 --blocks e5f6
+
+# Remove a dependency
+tissue edit a1b2 --remove-blocked-by c3d4
+
+# List only blocked issues
+tissue list --blocked
+
+# List unblocked issues (ready to work on)
+tissue list --unblocked
+```
+
+When viewing an issue, dependencies are shown:
+
+```bash
+tissue view a1b2
+# Shows "Blocked by:" and "Blocks:" sections
+```
+
+Closing a blocking issue shows a warning:
+
+```bash
+tissue close c3d4
+# Warning: Issue #c3d4 blocks 1 open issue(s)
+# Use --force to close anyway
+
+tissue close c3d4 --force
+# Closed issue #c3d4
+```
+
+Circular dependencies are automatically detected and prevented.
+
 ### Searching Issues
 
 Search through all issue titles, bodies, and comments:
@@ -354,6 +395,7 @@ uv run pytest        # Run tests
 
 ### Recent Additions
 
+- **Issue Dependencies**: Track blocking relationships with `--blocked-by` and `--blocks` options, filter with `--blocked`/`--unblocked`, circular dependency detection
 - **Configuration Preferences**: Customize date formats, colors, and table styles with `tissue config`
 - **Shell Completion**: Tab completion for Bash, Zsh, and Fish with dynamic issue, label, and milestone suggestions
 - **Full-text Search**: Search across issue titles, bodies, and comments with AND/OR operators and phrase matching

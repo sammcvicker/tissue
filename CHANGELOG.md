@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Issue dependencies and blocking relationships (#11)
+  - Track which issues block other issues with `--blocked-by` and `--blocks` options
+  - Edit dependencies: `tissue edit <id> --blocked-by <blocker-id>`
+  - Remove dependencies: `tissue edit <id> --remove-blocked-by <blocker-id>`
+  - View dependencies in issue detail view (`tissue view <id>`)
+  - Filter issues: `tissue list --blocked` or `--unblocked`
+  - Circular dependency detection prevents invalid dependency chains
+  - Warning when closing issues that block other open issues
+  - Use `--force` flag to close blocking issues anyway
+  - Reciprocal updates: adding A blocks B automatically adds B blocked-by A
+  - 28 comprehensive tests for dependency functionality
 - Configuration for display preferences (#14)
   - New `tissue config list` command shows all configuration options
   - New `tissue config get <key>` command gets a configuration value
