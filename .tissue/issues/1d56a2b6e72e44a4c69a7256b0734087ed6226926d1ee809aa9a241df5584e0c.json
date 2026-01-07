@@ -2,7 +2,7 @@
   "id": "1d56a2b6e72e44a4c69a7256b0734087ed6226926d1ee809aa9a241df5584e0c",
   "title": "Implement bulk operations for issues",
   "body": "**Feature:**\nEnable bulk editing of multiple issues at once.\n\n**Use Cases:**\n- Close multiple related issues\n- Apply label to multiple issues\n- Move issues to a milestone\n- Bulk delete (with confirmation)\n\n**Commands:**\n```bash\n# Close multiple issues\ntissue close 1 2 3 --comment \"Fixed in v1.0\"\n\n# Add label to multiple\ntissue edit 1 2 3 --add-label priority-high\n\n# Set milestone\ntissue edit 1-5 --milestone v2.0  # Range syntax\n\n# Using filters\ntissue edit --label bug --add-label reviewed\n```\n\n**Implementation:**\n- Support both explicit ID lists and ranges\n- Support filter-based selection\n- Require --force for destructive operations on >5 issues\n- Show summary before executing (with --yes to skip)\n- Transaction-like behavior (all or nothing)",
-  "status": "open",
+  "status": "closed",
   "author": "sammcvicker@protonmail.com",
   "assignees": [],
   "labels": [
@@ -10,7 +10,15 @@
   ],
   "milestone": "v0.4.0",
   "created_at": "2025-11-04T16:28:21.867096Z",
-  "updated_at": "2025-11-04T16:28:21.867236Z",
-  "closed_at": null,
-  "comments": []
+  "updated_at": "2026-01-07T20:21:28.158482Z",
+  "closed_at": "2026-01-07T20:21:28.158479Z",
+  "comments": [
+    {
+      "id": "0ef6be02789da6816bd9430e3a59a48f61303cffeff8b09179c26cd8c0505a97",
+      "author": "sammcvicker@protonmail.com",
+      "body": "Implemented bulk operations with support for multiple IDs, filter-based selection, confirmation prompts, and delete command.",
+      "created_at": "2026-01-07T20:21:28.158460Z",
+      "updated_at": "2026-01-07T20:21:28.158460Z"
+    }
+  ]
 }

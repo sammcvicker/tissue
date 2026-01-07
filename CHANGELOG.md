@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Bulk operations for issues (#1d56a2b6)
+  - Close multiple issues: `tissue close abc123 def456 --comment "Fixed in v1.0"`
+  - Edit multiple issues: `tissue edit abc123 def456 --add-label urgent`
+  - Reopen multiple issues: `tissue reopen abc123 def456`
+  - Delete issues: `tissue delete abc123 --force`
+  - Filter-based selection: `tissue close --label bug --milestone v1.0`
+  - Confirmation prompts with `--yes` to skip
+  - Requires `--force` for destructive operations on >5 issues
+  - Transaction-like behavior: validates all before applying changes
+  - Skips already-closed/open issues with warnings
+  - 19 comprehensive tests for bulk functionality
 - Issue templates for streamlined issue creation (#63ce7029)
   - Create reusable templates with `tissue template create <name>`
   - Templates support default labels, assignees, milestone, title prefix, and body
@@ -221,7 +232,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 **Next Milestone:** v0.4.0
 - ✅ Issue templates (#63ce7029)
-- Bulk operations (#1d56a2b6)
+- ✅ Bulk operations (#1d56a2b6)
 - Git hooks integration (#d793f3bd)
 - Import/Export functionality (#9ef99139, #eb744770)
 

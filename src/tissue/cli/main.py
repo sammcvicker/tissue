@@ -312,9 +312,9 @@ def show_issue(issue_id: str, output_json: bool) -> None:
 
 
 @cli.command(name="edit")
-@click.argument("issue_id", type=str, shell_complete=complete_issue_ids)
-@click.option("--title", help="Update title")
-@click.option("--body", help="Update body")
+@click.argument("issue_ids", nargs=-1, type=str, shell_complete=complete_issue_ids)
+@click.option("--title", help="Update title (single issue only)")
+@click.option("--body", help="Update body (single issue only)")
 @click.option("--add-label", multiple=True, shell_complete=complete_labels, help="Add label")
 @click.option("--remove-label", multiple=True, shell_complete=complete_labels, help="Remove label")
 @click.option(
@@ -322,12 +322,18 @@ def show_issue(issue_id: str, output_json: bool) -> None:
 )
 @click.option("--add-assignee", multiple=True, help="Add assignee")
 @click.option("--remove-assignee", multiple=True, help="Remove assignee")
-@click.option("--blocked-by", multiple=True, shell_complete=complete_issue_ids, help="Add blocking issue")
-@click.option("--blocks", multiple=True, shell_complete=complete_issue_ids, help="Add issue that this blocks")
-@click.option("--remove-blocked-by", multiple=True, shell_complete=complete_issue_ids, help="Remove blocking issue")
-@click.option("--remove-blocks", multiple=True, shell_complete=complete_issue_ids, help="Remove blocked issue")
+@click.option("--blocked-by", multiple=True, shell_complete=complete_issue_ids, help="Add blocking issue (single issue only)")
+@click.option("--blocks", multiple=True, shell_complete=complete_issue_ids, help="Add issue that this blocks (single issue only)")
+@click.option("--remove-blocked-by", multiple=True, shell_complete=complete_issue_ids, help="Remove blocking issue (single issue only)")
+@click.option("--remove-blocks", multiple=True, shell_complete=complete_issue_ids, help="Remove blocked issue (single issue only)")
+@click.option("--yes", "-y", is_flag=True, help="Skip confirmation prompt")
+@click.option("--force", "-f", is_flag=True, help="Required for bulk ops on >5 issues")
+@click.option("--select-label", "filter_label", multiple=True, shell_complete=complete_labels,
+              help="Select issues by label (for filter-based bulk edit)")
+@click.option("--select-milestone", "filter_milestone", shell_complete=complete_milestones,
+              help="Select issues by milestone (for filter-based bulk edit)")
 def edit_issue(
-    issue_id: str,
+    issue_ids: tuple[str, ...],
     title: str | None,
     body: str | None,
     add_label: tuple[str],
@@ -339,14 +345,18 @@ def edit_issue(
     blocks: tuple[str, ...],
     remove_blocked_by: tuple[str, ...],
     remove_blocks: tuple[str, ...],
+    yes: bool,
+    force: bool,
+    filter_label: tuple[str, ...],
+    filter_milestone: str | None,
 ) -> None:
-    """Edit an issue (alias for 'tissue issue edit')."""
+    """Edit one or more issues (alias for 'tissue issue edit')."""
     from tissue.cli.issue import edit
 
     ctx = click.get_current_context()
     ctx.invoke(
         edit,
-        issue_id=issue_id,
+        issue_ids=issue_ids,
         title=title,
         body=body,
         add_label=add_label,
@@ -358,29 +368,84 @@ def edit_issue(
         blocks=blocks,
         remove_blocked_by=remove_blocked_by,
         remove_blocks=remove_blocks,
+        yes=yes,
+        force=force,
+        filter_label=filter_label,
+        filter_milestone=filter_milestone,
     )
 
 
 @cli.command(name="close")
-@click.argument("issue_id", type=str, shell_complete=complete_issue_ids)
+@click.argument("issue_ids", nargs=-1, type=str, shell_complete=complete_issue_ids)
 @click.option("--comment", help="Add closing comment")
-@click.option("--force", "-f", is_flag=True, help="Close even if this issue blocks other open issues")
-def close_issue(issue_id: str, comment: str | None, force: bool) -> None:
-    """Close an issue (alias for 'tissue issue close')."""
+@click.option("--force", "-f", is_flag=True, help="Close even if issues block others or for bulk ops on >5 issues")
+@click.option("--yes", "-y", is_flag=True, help="Skip confirmation prompt")
+@click.option("--label", "filter_label", multiple=True, shell_complete=complete_labels,
+              help="Select issues by label (for filter-based bulk close)")
+@click.option("--milestone", "filter_milestone", shell_complete=complete_milestones,
+              help="Select issues by milestone (for filter-based bulk close)")
+def close_issue(
+    issue_ids: tuple[str, ...],
+    comment: str | None,
+    force: bool,
+    yes: bool,
+    filter_label: tuple[str, ...],
+    filter_milestone: str | None,
+) -> None:
+    """Close one or more issues (alias for 'tissue issue close')."""
     from tissue.cli.issue import close
 
     ctx = click.get_current_context()
-    ctx.invoke(close, issue_id=issue_id, comment=comment, force=force)
+    ctx.invoke(
+        close,
+        issue_ids=issue_ids,
+        comment=comment,
+        force=force,
+        yes=yes,
+        filter_label=filter_label,
+        filter_milestone=filter_milestone,
+    )
 
 
 @cli.command(name="reopen")
-@click.argument("issue_id", type=str, shell_complete=complete_issue_ids)
-def reopen_issue(issue_id: str) -> None:
-    """Reopen a closed issue (alias for 'tissue issue reopen')."""
+@click.argument("issue_ids", nargs=-1, type=str, shell_complete=complete_issue_ids)
+@click.option("--yes", "-y", is_flag=True, help="Skip confirmation prompt")
+@click.option("--force", "-f", is_flag=True, help="Required for bulk ops on >5 issues")
+def reopen_issue(issue_ids: tuple[str, ...], yes: bool, force: bool) -> None:
+    """Reopen one or more closed issues (alias for 'tissue issue reopen')."""
     from tissue.cli.issue import reopen
 
     ctx = click.get_current_context()
-    ctx.invoke(reopen, issue_id=issue_id)
+    ctx.invoke(reopen, issue_ids=issue_ids, yes=yes, force=force)
+
+
+@cli.command(name="delete")
+@click.argument("issue_ids", nargs=-1, type=str, shell_complete=complete_issue_ids)
+@click.option("--force", "-f", is_flag=True, help="Required for delete operations")
+@click.option("--yes", "-y", is_flag=True, help="Skip confirmation prompt")
+@click.option("--select-label", "filter_label", multiple=True, shell_complete=complete_labels,
+              help="Select issues by label (for filter-based bulk delete)")
+@click.option("--select-milestone", "filter_milestone", shell_complete=complete_milestones,
+              help="Select issues by milestone (for filter-based bulk delete)")
+def delete_issue(
+    issue_ids: tuple[str, ...],
+    force: bool,
+    yes: bool,
+    filter_label: tuple[str, ...],
+    filter_milestone: str | None,
+) -> None:
+    """Delete one or more issues permanently (alias for 'tissue issue delete')."""
+    from tissue.cli.issue import delete
+
+    ctx = click.get_current_context()
+    ctx.invoke(
+        delete,
+        issue_ids=issue_ids,
+        force=force,
+        yes=yes,
+        filter_label=filter_label,
+        filter_milestone=filter_milestone,
+    )
 
 
 @cli.command(name="comment")

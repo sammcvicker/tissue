@@ -448,3 +448,53 @@ class IssueStorage:
             List of open issues blocked by the given issue
         """
         return [i for i in self.get_blocked_issues(issue_id) if i.status == "open"]
+
+    def load_multiple(self, issue_ids: list[str]) -> tuple[list[Issue], list[str]]:
+        """Load multiple issues by ID.
+
+        Args:
+            issue_ids: List of issue IDs (short or full hashes)
+
+        Returns:
+            Tuple of (loaded_issues, not_found_ids)
+        """
+        loaded: list[Issue] = []
+        not_found: list[str] = []
+
+        for issue_id in issue_ids:
+            issue = self.load(issue_id)
+            if issue:
+                loaded.append(issue)
+            else:
+                not_found.append(issue_id)
+
+        return loaded, not_found
+
+    def save_multiple(self, issues: list[Issue]) -> None:
+        """Save multiple issues.
+
+        Args:
+            issues: List of issues to save
+        """
+        for issue in issues:
+            self.save(issue)
+
+    def delete_multiple(self, issue_ids: list[str]) -> tuple[list[str], list[str]]:
+        """Delete multiple issues.
+
+        Args:
+            issue_ids: List of issue IDs to delete
+
+        Returns:
+            Tuple of (deleted_ids, not_found_ids)
+        """
+        deleted: list[str] = []
+        not_found: list[str] = []
+
+        for issue_id in issue_ids:
+            if self.delete(issue_id):
+                deleted.append(issue_id)
+            else:
+                not_found.append(issue_id)
+
+        return deleted, not_found
