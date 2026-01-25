@@ -142,7 +142,11 @@ def create(
             raise click.Abort()
 
     # Apply title prefix if using template
-    if template_obj and template_obj.title_prefix and not title.startswith(template_obj.title_prefix):
+    if (
+        template_obj
+        and template_obj.title_prefix
+        and not title.startswith(template_obj.title_prefix)
+    ):
         title = template_obj.title_prefix + title
 
     # Get body from editor if not provided
@@ -264,9 +268,7 @@ def view(issue_id: str, output_json: bool) -> None:
         # Fetch blocking/blocked issues for display
         blocking_issues = issue_storage.get_blocking_issues(issue.id)
         blocked_issues = issue_storage.get_blocked_issues(issue.id)
-        display_issue_detail(
-            issue, blocking_issues=blocking_issues, blocked_issues=blocked_issues
-        )
+        display_issue_detail(issue, blocking_issues=blocking_issues, blocked_issues=blocked_issues)
 
 
 @issue_group.command(name="show", hidden=True)
@@ -328,19 +330,52 @@ def _apply_issue_updates(
 @click.option("--body", help="Update body (single issue only)")
 @click.option("--add-label", multiple=True, shell_complete=complete_labels, help="Add label")
 @click.option("--remove-label", multiple=True, shell_complete=complete_labels, help="Remove label")
-@click.option("--milestone", shell_complete=complete_milestones, help="Set milestone (use empty string to clear)")
+@click.option(
+    "--milestone",
+    shell_complete=complete_milestones,
+    help="Set milestone (use empty string to clear)",
+)
 @click.option("--add-assignee", multiple=True, help="Add assignee")
 @click.option("--remove-assignee", multiple=True, help="Remove assignee")
-@click.option("--blocked-by", multiple=True, shell_complete=complete_issue_ids, help="Add blocking issue (single issue only)")
-@click.option("--blocks", multiple=True, shell_complete=complete_issue_ids, help="Add issue that this blocks (single issue only)")
-@click.option("--remove-blocked-by", multiple=True, shell_complete=complete_issue_ids, help="Remove blocking issue (single issue only)")
-@click.option("--remove-blocks", multiple=True, shell_complete=complete_issue_ids, help="Remove blocked issue (single issue only)")
+@click.option(
+    "--blocked-by",
+    multiple=True,
+    shell_complete=complete_issue_ids,
+    help="Add blocking issue (single issue only)",
+)
+@click.option(
+    "--blocks",
+    multiple=True,
+    shell_complete=complete_issue_ids,
+    help="Add issue that this blocks (single issue only)",
+)
+@click.option(
+    "--remove-blocked-by",
+    multiple=True,
+    shell_complete=complete_issue_ids,
+    help="Remove blocking issue (single issue only)",
+)
+@click.option(
+    "--remove-blocks",
+    multiple=True,
+    shell_complete=complete_issue_ids,
+    help="Remove blocked issue (single issue only)",
+)
 @click.option("--yes", "-y", is_flag=True, help="Skip confirmation prompt")
 @click.option("--force", "-f", is_flag=True, help="Required for bulk ops on >5 issues")
-@click.option("--select-label", "filter_label", multiple=True, shell_complete=complete_labels,
-              help="Select issues by label (for filter-based bulk edit)")
-@click.option("--select-milestone", "filter_milestone", shell_complete=complete_milestones,
-              help="Select issues by milestone (for filter-based bulk edit)")
+@click.option(
+    "--select-label",
+    "filter_label",
+    multiple=True,
+    shell_complete=complete_labels,
+    help="Select issues by label (for filter-based bulk edit)",
+)
+@click.option(
+    "--select-milestone",
+    "filter_milestone",
+    shell_complete=complete_milestones,
+    help="Select issues by milestone (for filter-based bulk edit)",
+)
 def edit(
     issue_ids: tuple[str, ...],
     title: str | None,
@@ -374,7 +409,6 @@ def edit(
     from tissue.cli.bulk import (
         BulkOperationResult,
         check_no_issues_found,
-        confirm_bulk_operation,
         display_bulk_preview,
         display_bulk_result,
         resolve_issue_selection,
@@ -386,7 +420,8 @@ def edit(
     # Check for single-issue-only options
     single_issue_options = (title, body, blocked_by, blocks, remove_blocked_by, remove_blocks)
     has_single_issue_options = any(
-        opt for opt in single_issue_options
+        opt
+        for opt in single_issue_options
         if opt is not None and (not isinstance(opt, tuple) or len(opt) > 0)
     )
 
@@ -487,7 +522,9 @@ def edit(
         )
         raise click.Abort()
 
-    if not yes and not click.confirm(f"Proceed with edit on {len(issues)} issue(s)?", default=False):
+    if not yes and not click.confirm(
+        f"Proceed with edit on {len(issues)} issue(s)?", default=False
+    ):
         console.print("[dim]Operation cancelled.[/dim]")
         return
 
@@ -509,12 +546,26 @@ def edit(
 @issue_group.command(name="close")
 @click.argument("issue_ids", nargs=-1, type=str, shell_complete=complete_issue_ids)
 @click.option("--comment", help="Add closing comment")
-@click.option("--force", "-f", is_flag=True, help="Close even if issues block others or for bulk ops on >5 issues")
+@click.option(
+    "--force",
+    "-f",
+    is_flag=True,
+    help="Close even if issues block others or for bulk ops on >5 issues",
+)
 @click.option("--yes", "-y", is_flag=True, help="Skip confirmation prompt")
-@click.option("--label", "filter_label", multiple=True, shell_complete=complete_labels,
-              help="Select issues by label (for filter-based bulk close)")
-@click.option("--milestone", "filter_milestone", shell_complete=complete_milestones,
-              help="Select issues by milestone (for filter-based bulk close)")
+@click.option(
+    "--label",
+    "filter_label",
+    multiple=True,
+    shell_complete=complete_labels,
+    help="Select issues by label (for filter-based bulk close)",
+)
+@click.option(
+    "--milestone",
+    "filter_milestone",
+    shell_complete=complete_milestones,
+    help="Select issues by milestone (for filter-based bulk close)",
+)
 def close(
     issue_ids: tuple[str, ...],
     comment: str | None,
@@ -562,7 +613,9 @@ def close(
         issue = issues[0]
 
         if issue.status == "closed":
-            console.print(f"[yellow]Warning:[/yellow] Issue #{short_hash(issue.id)} is already closed")
+            console.print(
+                f"[yellow]Warning:[/yellow] Issue #{short_hash(issue.id)} is already closed"
+            )
             return
 
         # Check if this issue blocks other open issues
@@ -591,12 +644,13 @@ def close(
         issue_storage.save(issue)
         console.print(f"[green]✓[/green] Closed issue #{short_hash(issue.id)}")
         if open_blocked:
-            console.print(f"[dim]Note: {len(open_blocked)} issue(s) were blocked by this issue[/dim]")
+            console.print(
+                f"[dim]Note: {len(open_blocked)} issue(s) were blocked by this issue[/dim]"
+            )
         return
 
     # Bulk close flow
     # Pre-validate all issues
-    errors: list[str] = []
     to_close: list[Issue] = []
     already_closed: list[Issue] = []
     blocking_issues: dict[str, list[Issue]] = {}
@@ -622,7 +676,9 @@ def close(
 
     if not to_close:
         if already_closed:
-            console.print(f"[yellow]All {len(already_closed)} issue(s) are already closed.[/yellow]")
+            console.print(
+                f"[yellow]All {len(already_closed)} issue(s) are already closed.[/yellow]"
+            )
         else:
             console.print("[yellow]No issues to close.[/yellow]")
         return
@@ -697,7 +753,9 @@ def reopen(issue_ids: tuple[str, ...], yes: bool, force: bool) -> None:
         issue = issues[0]
 
         if issue.status == "open":
-            console.print(f"[yellow]Warning:[/yellow] Issue #{short_hash(issue.id)} is already open")
+            console.print(
+                f"[yellow]Warning:[/yellow] Issue #{short_hash(issue.id)} is already open"
+            )
             return
 
         issue.reopen()
@@ -748,10 +806,19 @@ def reopen(issue_ids: tuple[str, ...], yes: bool, force: bool) -> None:
 @click.argument("issue_ids", nargs=-1, type=str, shell_complete=complete_issue_ids)
 @click.option("--force", "-f", is_flag=True, help="Required for delete operations")
 @click.option("--yes", "-y", is_flag=True, help="Skip confirmation prompt")
-@click.option("--select-label", "filter_label", multiple=True, shell_complete=complete_labels,
-              help="Select issues by label (for filter-based bulk delete)")
-@click.option("--select-milestone", "filter_milestone", shell_complete=complete_milestones,
-              help="Select issues by milestone (for filter-based bulk delete)")
+@click.option(
+    "--select-label",
+    "filter_label",
+    multiple=True,
+    shell_complete=complete_labels,
+    help="Select issues by label (for filter-based bulk delete)",
+)
+@click.option(
+    "--select-milestone",
+    "filter_milestone",
+    shell_complete=complete_milestones,
+    help="Select issues by milestone (for filter-based bulk delete)",
+)
 def delete(
     issue_ids: tuple[str, ...],
     force: bool,
@@ -852,4 +919,5 @@ def add_comment(issue_id: str, body: str | None) -> None:
     issue_storage.save(issue)
 
     from tissue.utils.hash import short_hash
+
     console.print(f"[green]✓[/green] Added comment to issue #{short_hash(issue.id)}")

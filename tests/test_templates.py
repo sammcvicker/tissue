@@ -317,10 +317,15 @@ class TestTemplateCLI:
             result = runner.invoke(
                 cli,
                 [
-                    "template", "create", "bug-report",
-                    "--label", "bug",
-                    "--title-prefix", "[Bug] ",
-                    "--body", "Bug description here."
+                    "template",
+                    "create",
+                    "bug-report",
+                    "--label",
+                    "bug",
+                    "--title-prefix",
+                    "[Bug] ",
+                    "--body",
+                    "Bug description here.",
                 ],
             )
             assert result.exit_code == 0
@@ -338,10 +343,15 @@ class TestTemplateCLI:
             runner.invoke(
                 cli,
                 [
-                    "template", "create", "feature",
-                    "--label", "enhancement",
-                    "--milestone", "v2.0",
-                    "--body", "Feature body."
+                    "template",
+                    "create",
+                    "feature",
+                    "--label",
+                    "enhancement",
+                    "--milestone",
+                    "v2.0",
+                    "--body",
+                    "Feature body.",
                 ],
             )
 
@@ -396,10 +406,15 @@ class TestIssueCreateWithTemplate:
             runner.invoke(
                 cli,
                 [
-                    "template", "create", "bug-report",
-                    "--label", "bug",
-                    "--title-prefix", "[Bug] ",
-                    "--body", "Bug template body."
+                    "template",
+                    "create",
+                    "bug-report",
+                    "--label",
+                    "bug",
+                    "--title-prefix",
+                    "[Bug] ",
+                    "--body",
+                    "Bug template body.",
                 ],
             )
 
@@ -408,9 +423,12 @@ class TestIssueCreateWithTemplate:
                 cli,
                 [
                     "create",
-                    "--template", "bug-report",
-                    "--title", "Test bug",
-                    "--body", "This is a test bug."
+                    "--template",
+                    "bug-report",
+                    "--title",
+                    "Test bug",
+                    "--body",
+                    "This is a test bug.",
                 ],
             )
 
@@ -430,10 +448,15 @@ class TestIssueCreateWithTemplate:
             runner.invoke(
                 cli,
                 [
-                    "template", "create", "urgent-bug",
-                    "--label", "bug",
-                    "--label", "urgent",
-                    "--body", "Urgent bug."
+                    "template",
+                    "create",
+                    "urgent-bug",
+                    "--label",
+                    "bug",
+                    "--label",
+                    "urgent",
+                    "--body",
+                    "Urgent bug.",
                 ],
             )
 
@@ -442,9 +465,12 @@ class TestIssueCreateWithTemplate:
                 cli,
                 [
                     "create",
-                    "--template", "urgent-bug",
-                    "--title", "Critical issue",
-                    "--body", "Critical bug description."
+                    "--template",
+                    "urgent-bug",
+                    "--title",
+                    "Critical issue",
+                    "--body",
+                    "Critical bug description.",
                 ],
             )
 
@@ -473,11 +499,7 @@ class TestIssueCreateWithTemplate:
             # Create a template with one label
             runner.invoke(
                 cli,
-                [
-                    "template", "create", "simple-bug",
-                    "--label", "bug",
-                    "--body", "Simple bug."
-                ],
+                ["template", "create", "simple-bug", "--label", "bug", "--body", "Simple bug."],
             )
 
             # Create issue with additional label
@@ -485,10 +507,14 @@ class TestIssueCreateWithTemplate:
                 cli,
                 [
                     "create",
-                    "--template", "simple-bug",
-                    "--title", "Bug with extra",
-                    "--label", "extra",
-                    "--body", "Bug with extra label."
+                    "--template",
+                    "simple-bug",
+                    "--title",
+                    "Bug with extra",
+                    "--label",
+                    "extra",
+                    "--body",
+                    "Bug with extra label.",
                 ],
             )
 
@@ -508,12 +534,7 @@ class TestIssueCreateWithTemplate:
         with in_temp_tissue_repo(runner):
             result = runner.invoke(
                 cli,
-                [
-                    "create",
-                    "--template", "nonexistent",
-                    "--title", "Test",
-                    "--body", "Test"
-                ],
+                ["create", "--template", "nonexistent", "--title", "Test", "--body", "Test"],
             )
 
             assert result.exit_code == 1
@@ -546,7 +567,7 @@ class TestTemplateEdit:
 
     def test_edit_rename(self, runner):
         """Test renaming a template."""
-        with in_temp_tissue_repo(runner) as tmpdir:
+        with in_temp_tissue_repo(runner):
             # Create template
             runner.invoke(cli, ["template", "create", "old-name", "--body", "Content"])
 

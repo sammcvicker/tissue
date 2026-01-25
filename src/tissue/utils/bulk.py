@@ -1,12 +1,19 @@
 """Bulk operation utilities for tissue issue tracker."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from tissue.models.issue import Issue
 from tissue.utils.hash import short_hash
+
+if TYPE_CHECKING:
+    from tissue.storage.issue import IssueStorage
 
 
 def resolve_multiple_ids(
     issue_ids: tuple[str, ...],
-    storage: "IssueStorage",  # noqa: F821 - forward reference
+    storage: IssueStorage,
 ) -> tuple[list[Issue], list[str]]:
     """Resolve multiple issue IDs to Issue objects.
 
@@ -67,7 +74,7 @@ def format_issue_list(issues: list[Issue], max_display: int = 10) -> list[str]:
         List of formatted issue strings
     """
     lines = []
-    for i, issue in enumerate(issues[:max_display]):
+    for _i, issue in enumerate(issues[:max_display]):
         status_indicator = "[open]" if issue.status == "open" else "[closed]"
         lines.append(f"  #{short_hash(issue.id)} {status_indicator} {issue.title}")
 

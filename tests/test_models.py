@@ -92,7 +92,9 @@ class TestIssue:
 
     def test_remove_label(self):
         """Test removing labels from an issue."""
-        issue = Issue(id=TEST_ISSUE_ID, title="Test", author="test@example.com", labels=["bug", "feature"])
+        issue = Issue(
+            id=TEST_ISSUE_ID, title="Test", author="test@example.com", labels=["bug", "feature"]
+        )
         issue.remove_label("bug")
         assert "bug" not in issue.labels
         assert "feature" in issue.labels
@@ -113,7 +115,9 @@ class TestIssue:
 
     def test_generate_issue_id(self):
         """Test issue ID generation."""
-        issue_id = Issue.generate_id(title="Test Issue", author="test@example.com", body="Description")
+        issue_id = Issue.generate_id(
+            title="Test Issue", author="test@example.com", body="Description"
+        )
         assert isinstance(issue_id, str)
         assert len(issue_id) == 64  # SHA256 hex digest
 

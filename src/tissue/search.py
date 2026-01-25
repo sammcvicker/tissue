@@ -214,16 +214,12 @@ def search_issues(
         # Search title
         title_matches = _search_text(issue.title, terms, phrases, is_or_query)
         for start, end in title_matches:
-            result.add_match(
-                SearchMatch(field="title", text=issue.title, start=start, end=end)
-            )
+            result.add_match(SearchMatch(field="title", text=issue.title, start=start, end=end))
 
         # Search body
         body_matches = _search_text(issue.body, terms, phrases, is_or_query)
         for start, end in body_matches:
-            result.add_match(
-                SearchMatch(field="body", text=issue.body, start=start, end=end)
-            )
+            result.add_match(SearchMatch(field="body", text=issue.body, start=start, end=end))
 
         # Search comments
         for i, comment in enumerate(issue.comments):

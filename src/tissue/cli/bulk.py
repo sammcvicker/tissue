@@ -8,7 +8,6 @@ from tissue.models.issue import Issue
 from tissue.storage.issue import IssueStorage
 from tissue.utils.bulk import format_issue_list, resolve_multiple_ids, validate_bulk_threshold
 from tissue.utils.display import console
-from tissue.utils.hash import short_hash
 
 
 @dataclass
@@ -82,7 +81,7 @@ def resolve_issue_selection(
 def display_bulk_preview(
     issues: list[Issue],
     operation: str,
-    changes: dict | None = None,
+    changes: dict[str, str] | None = None,
 ) -> None:
     """Display preview of bulk operation.
 
@@ -127,21 +126,15 @@ def display_bulk_result(result: BulkOperationResult, operation: str) -> None:
     }.get(operation, f"{operation.capitalize()}ed")
 
     if result.success_count > 0:
-        console.print(
-            f"[green]✓[/green] {past_tense} {result.success_count} issue(s)"
-        )
+        console.print(f"[green]✓[/green] {past_tense} {result.success_count} issue(s)")
 
     if result.skipped_count > 0:
-        console.print(
-            f"[yellow]⚠[/yellow] Skipped {result.skipped_count} issue(s):"
-        )
+        console.print(f"[yellow]⚠[/yellow] Skipped {result.skipped_count} issue(s):")
         for short_id, reason in result.skipped:
             console.print(f"  #{short_id}: {reason}")
 
     if result.failure_count > 0:
-        console.print(
-            f"[red]✗[/red] Failed {result.failure_count} issue(s):"
-        )
+        console.print(f"[red]✗[/red] Failed {result.failure_count} issue(s):")
         for short_id, error in result.failed:
             console.print(f"  #{short_id}: {error}")
 

@@ -183,22 +183,24 @@ def search_cmd(
         # JSON output
         output = []
         for result in results:
-            output.append({
-                "issue_id": result.issue.id,
-                "short_id": result.issue.id[:8],
-                "title": result.issue.title,
-                "status": result.issue.status,
-                "score": result.score,
-                "matches": [
-                    {
-                        "field": m.field,
-                        "start": m.start,
-                        "end": m.end,
-                        "comment_index": m.comment_index,
-                    }
-                    for m in result.matches
-                ],
-            })
+            output.append(
+                {
+                    "issue_id": result.issue.id,
+                    "short_id": result.issue.id[:8],
+                    "title": result.issue.title,
+                    "status": result.issue.status,
+                    "score": result.score,
+                    "matches": [
+                        {
+                            "field": m.field,
+                            "start": m.start,
+                            "end": m.end,
+                            "comment_index": m.comment_index,
+                        }
+                        for m in result.matches
+                    ],
+                }
+            )
         console.print(json.dumps(output, indent=2))
         return
 
@@ -318,20 +320,51 @@ def show_issue(issue_id: str, output_json: bool) -> None:
 @click.option("--add-label", multiple=True, shell_complete=complete_labels, help="Add label")
 @click.option("--remove-label", multiple=True, shell_complete=complete_labels, help="Remove label")
 @click.option(
-    "--milestone", shell_complete=complete_milestones, help="Set milestone (use empty string to clear)"
+    "--milestone",
+    shell_complete=complete_milestones,
+    help="Set milestone (use empty string to clear)",
 )
 @click.option("--add-assignee", multiple=True, help="Add assignee")
 @click.option("--remove-assignee", multiple=True, help="Remove assignee")
-@click.option("--blocked-by", multiple=True, shell_complete=complete_issue_ids, help="Add blocking issue (single issue only)")
-@click.option("--blocks", multiple=True, shell_complete=complete_issue_ids, help="Add issue that this blocks (single issue only)")
-@click.option("--remove-blocked-by", multiple=True, shell_complete=complete_issue_ids, help="Remove blocking issue (single issue only)")
-@click.option("--remove-blocks", multiple=True, shell_complete=complete_issue_ids, help="Remove blocked issue (single issue only)")
+@click.option(
+    "--blocked-by",
+    multiple=True,
+    shell_complete=complete_issue_ids,
+    help="Add blocking issue (single issue only)",
+)
+@click.option(
+    "--blocks",
+    multiple=True,
+    shell_complete=complete_issue_ids,
+    help="Add issue that this blocks (single issue only)",
+)
+@click.option(
+    "--remove-blocked-by",
+    multiple=True,
+    shell_complete=complete_issue_ids,
+    help="Remove blocking issue (single issue only)",
+)
+@click.option(
+    "--remove-blocks",
+    multiple=True,
+    shell_complete=complete_issue_ids,
+    help="Remove blocked issue (single issue only)",
+)
 @click.option("--yes", "-y", is_flag=True, help="Skip confirmation prompt")
 @click.option("--force", "-f", is_flag=True, help="Required for bulk ops on >5 issues")
-@click.option("--select-label", "filter_label", multiple=True, shell_complete=complete_labels,
-              help="Select issues by label (for filter-based bulk edit)")
-@click.option("--select-milestone", "filter_milestone", shell_complete=complete_milestones,
-              help="Select issues by milestone (for filter-based bulk edit)")
+@click.option(
+    "--select-label",
+    "filter_label",
+    multiple=True,
+    shell_complete=complete_labels,
+    help="Select issues by label (for filter-based bulk edit)",
+)
+@click.option(
+    "--select-milestone",
+    "filter_milestone",
+    shell_complete=complete_milestones,
+    help="Select issues by milestone (for filter-based bulk edit)",
+)
 def edit_issue(
     issue_ids: tuple[str, ...],
     title: str | None,
@@ -378,12 +411,26 @@ def edit_issue(
 @cli.command(name="close")
 @click.argument("issue_ids", nargs=-1, type=str, shell_complete=complete_issue_ids)
 @click.option("--comment", help="Add closing comment")
-@click.option("--force", "-f", is_flag=True, help="Close even if issues block others or for bulk ops on >5 issues")
+@click.option(
+    "--force",
+    "-f",
+    is_flag=True,
+    help="Close even if issues block others or for bulk ops on >5 issues",
+)
 @click.option("--yes", "-y", is_flag=True, help="Skip confirmation prompt")
-@click.option("--label", "filter_label", multiple=True, shell_complete=complete_labels,
-              help="Select issues by label (for filter-based bulk close)")
-@click.option("--milestone", "filter_milestone", shell_complete=complete_milestones,
-              help="Select issues by milestone (for filter-based bulk close)")
+@click.option(
+    "--label",
+    "filter_label",
+    multiple=True,
+    shell_complete=complete_labels,
+    help="Select issues by label (for filter-based bulk close)",
+)
+@click.option(
+    "--milestone",
+    "filter_milestone",
+    shell_complete=complete_milestones,
+    help="Select issues by milestone (for filter-based bulk close)",
+)
 def close_issue(
     issue_ids: tuple[str, ...],
     comment: str | None,
@@ -423,10 +470,19 @@ def reopen_issue(issue_ids: tuple[str, ...], yes: bool, force: bool) -> None:
 @click.argument("issue_ids", nargs=-1, type=str, shell_complete=complete_issue_ids)
 @click.option("--force", "-f", is_flag=True, help="Required for delete operations")
 @click.option("--yes", "-y", is_flag=True, help="Skip confirmation prompt")
-@click.option("--select-label", "filter_label", multiple=True, shell_complete=complete_labels,
-              help="Select issues by label (for filter-based bulk delete)")
-@click.option("--select-milestone", "filter_milestone", shell_complete=complete_milestones,
-              help="Select issues by milestone (for filter-based bulk delete)")
+@click.option(
+    "--select-label",
+    "filter_label",
+    multiple=True,
+    shell_complete=complete_labels,
+    help="Select issues by label (for filter-based bulk delete)",
+)
+@click.option(
+    "--select-milestone",
+    "filter_milestone",
+    shell_complete=complete_milestones,
+    help="Select issues by milestone (for filter-based bulk delete)",
+)
 def delete_issue(
     issue_ids: tuple[str, ...],
     force: bool,

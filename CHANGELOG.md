@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- CI failures due to MyPy type checking and Ruff linting errors (#085aa2e5)
+  - Fixed missing import in `bulk.py` for forward reference to `IssueStorage`
+  - Fixed generic type parameters in `bulk.py` for `dict` annotation
+  - Fixed variable shadowing issue in `issue.py` that caused MyPy assignment errors
+  - Cleaned up unused imports (`short_hash`, `confirm_bulk_operation`)
+  - Removed unused variables across test files and source code
+  - Applied consistent code formatting with `ruff format`
+  - All MyPy checks now pass in strict mode
+  - All Ruff linting checks now pass with zero errors
+
 ### Added
 - Bulk operations for issues (#1d56a2b6)
   - Close multiple issues: `tissue close abc123 def456 --comment "Fixed in v1.0"`

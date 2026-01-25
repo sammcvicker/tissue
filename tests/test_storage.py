@@ -146,8 +146,12 @@ class TestIssueStorage:
         """Test filtering issues by status."""
         storage = IssueStorage(temp_tissue_dir)
 
-        issue1 = Issue(id=self.ISSUE_ID_1, title="Open Issue", author="test@example.com", status="open")
-        issue2 = Issue(id=self.ISSUE_ID_2, title="Closed Issue", author="test@example.com", status="closed")
+        issue1 = Issue(
+            id=self.ISSUE_ID_1, title="Open Issue", author="test@example.com", status="open"
+        )
+        issue2 = Issue(
+            id=self.ISSUE_ID_2, title="Closed Issue", author="test@example.com", status="closed"
+        )
 
         storage.save(issue1)
         storage.save(issue2)
@@ -160,8 +164,12 @@ class TestIssueStorage:
         """Test filtering issues by labels."""
         storage = IssueStorage(temp_tissue_dir)
 
-        issue1 = Issue(id=self.ISSUE_ID_1, title="Bug Issue", author="test@example.com", labels=["bug"])
-        issue2 = Issue(id=self.ISSUE_ID_2, title="Feature Issue", author="test@example.com", labels=["feature"])
+        issue1 = Issue(
+            id=self.ISSUE_ID_1, title="Bug Issue", author="test@example.com", labels=["bug"]
+        )
+        issue2 = Issue(
+            id=self.ISSUE_ID_2, title="Feature Issue", author="test@example.com", labels=["feature"]
+        )
 
         storage.save(issue1)
         storage.save(issue2)
@@ -463,7 +471,11 @@ class TestErrorHandling:
 
         # Write truncated JSON (incomplete)
         with open(issue_file, "w") as f:
-            f.write('{"id": "' + self.HASH_2 + '", "title": "Test Issue", "author": "test@example.com", "status":')
+            f.write(
+                '{"id": "'
+                + self.HASH_2
+                + '", "title": "Test Issue", "author": "test@example.com", "status":'
+            )
 
         with pytest.raises(CorruptedFileError) as exc_info:
             issue_storage.load(self.HASH_2)
