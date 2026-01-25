@@ -394,9 +394,7 @@ class TestDependencyCLI:
             runner.invoke(cli, ["edit", blocked_id, "--blocked-by", blocker_id])
 
             # Remove dependency
-            result = runner.invoke(
-                cli, ["edit", blocked_id, "--remove-blocked-by", blocker_id]
-            )
+            result = runner.invoke(cli, ["edit", blocked_id, "--remove-blocked-by", blocker_id])
             assert result.exit_code == 0
             assert "Removed blocker" in result.output
 
@@ -411,7 +409,12 @@ class TestDependencyCLI:
             blocker_id = result1.output.split("#")[1].split(":")[0].strip()
 
             runner.invoke(cli, ["create", "--title", "Blocked"])
-            blocked_id = runner.invoke(cli, ["create", "--title", "Blocked issue"]).output.split("#")[1].split(":")[0].strip()
+            blocked_id = (
+                runner.invoke(cli, ["create", "--title", "Blocked issue"])
+                .output.split("#")[1]
+                .split(":")[0]
+                .strip()
+            )
 
             runner.invoke(cli, ["edit", blocked_id, "--blocked-by", blocker_id])
 

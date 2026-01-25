@@ -141,9 +141,7 @@ def complete_milestones(
     return completions
 
 
-def complete_statuses(
-    ctx: click.Context, param: click.Parameter, incomplete: str
-) -> list[str]:
+def complete_statuses(ctx: click.Context, param: click.Parameter, incomplete: str) -> list[str]:
     """Complete status values.
 
     Args:

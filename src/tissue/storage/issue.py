@@ -249,9 +249,7 @@ class IssueStorage:
 
         return sorted(issues, key=key_map[sort_by], reverse=reverse)
 
-    def would_create_cycle(
-        self, from_issue_id: str, to_issue_id: str
-    ) -> bool:
+    def would_create_cycle(self, from_issue_id: str, to_issue_id: str) -> bool:
         """Check if adding a dependency would create a circular dependency.
 
         Checks if adding from_issue_id as blocked_by to_issue_id would create a cycle.
@@ -299,9 +297,7 @@ class IssueStorage:
 
         return False
 
-    def add_dependency(
-        self, blocked_issue_id: str, blocker_issue_id: str
-    ) -> tuple[bool, str]:
+    def add_dependency(self, blocked_issue_id: str, blocker_issue_id: str) -> tuple[bool, str]:
         """Add a dependency relationship between two issues.
 
         Creates a bidirectional relationship:
@@ -345,9 +341,7 @@ class IssueStorage:
 
         return True, "Dependency added"
 
-    def remove_dependency(
-        self, blocked_issue_id: str, blocker_issue_id: str
-    ) -> tuple[bool, str]:
+    def remove_dependency(self, blocked_issue_id: str, blocker_issue_id: str) -> tuple[bool, str]:
         """Remove a dependency relationship between two issues.
 
         Removes the bidirectional relationship:
