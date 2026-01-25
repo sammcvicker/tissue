@@ -2,7 +2,7 @@
   "id": "085aa2e52ab3e4c3044c42a4e21d014050d9f50f34d8b17c3f901389a7afc14b",
   "title": "Fix CI failures - type checking and linting errors",
   "body": "CI has been failing due to mypy type checking errors and ruff linting issues.\n\n## MyPy Errors (4):\n- src/tissue/utils/bulk.py:9: Name 'IssueStorage' not defined\n- src/tissue/cli/bulk.py:85: Missing type parameters for generic type 'dict'  \n- src/tissue/cli/issue.py:618-619: Type assignment issues with Issue vs list[Issue]\n\n## Ruff Errors (23):\n- Unused imports (short_hash, confirm_bulk_operation)\n- Unused variables (errors, root, tmpdir, etc.)\n- Loop control variable not used\n\n## Priority\nThis is blocking CI and preventing releases. Should be fixed immediately.\n\n## Implementation\n- Fix each mypy error\n- Clean up unused imports and variables  \n- Test that all changes work\n- Verify CI would pass",
-  "status": "open",
+  "status": "closed",
   "author": "sammcvicker@protonmail.com",
   "assignees": [],
   "labels": [
@@ -12,7 +12,15 @@
   "blocked_by": [],
   "blocks": [],
   "created_at": "2026-01-25T17:28:30.816394Z",
-  "updated_at": "2026-01-25T17:28:30.816395Z",
-  "closed_at": null,
-  "comments": []
+  "updated_at": "2026-01-25T17:34:33.742859Z",
+  "closed_at": "2026-01-25T17:34:33.742856Z",
+  "comments": [
+    {
+      "id": "9d47083a419915f7d210b3f7bbed87fcac72080b6bde8e6ef6b75031e92ec6ae",
+      "author": "sammcvicker@protonmail.com",
+      "body": "Fixed in commit 56526a1. All MyPy type checking errors and Ruff linting issues resolved:\n\n- Fixed IssueStorage import with TYPE_CHECKING guard  \n- Added type parameters to dict annotation\n- Fixed variable shadowing in issue.py\n- Removed unused imports and variables\n- Applied consistent formatting\n\nCI checks now pass: MyPy (0 errors), Ruff (all passed), Pytest (194 passing).",
+      "created_at": "2026-01-25T17:34:33.742834Z",
+      "updated_at": "2026-01-25T17:34:33.742835Z"
+    }
+  ]
 }
