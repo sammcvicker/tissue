@@ -572,8 +572,8 @@ def close(
                 f"[yellow]Warning:[/yellow] Issue #{short_hash(issue.id)} blocks "
                 f"{len(open_blocked)} open issue(s):"
             )
-            for blocked in open_blocked:
-                console.print(f"  • #{short_hash(blocked.id)}: {blocked.title}")
+            for blocked_issue in open_blocked:
+                console.print(f"  • #{short_hash(blocked_issue.id)}: {blocked_issue.title}")
             console.print("\n[dim]Use --force to close anyway[/dim]")
             raise click.Abort()
 
