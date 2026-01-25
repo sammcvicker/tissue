@@ -1,0 +1,14 @@
+{
+  "id": "c1ec59e7a9df42f5254dbe7de160c1aff77f016e217d7d1c0a990b9ebaf171f8",
+  "title": "Support `tissue ls` the same as `tissue list`",
+  "body": "# Issue description\n\nSimple alias support for `ls` aliased to `list`, same as `gh` cli.",
+  "status": "open",
+  "author": "sammcvicker@protonmail.com",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "created_at": "2026-01-18T21:20:06.986020Z",
+  "updated_at": "2026-01-18T21:20:06.986023Z",
+  "closed_at": null,
+  "comments": []
+}
